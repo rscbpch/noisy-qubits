@@ -1,11 +1,12 @@
 // Member 3 builds the histogram that goes here.
-import Placeholder from '../ui/Placeholder'
+import type { RunResponse } from '../../api/types'
 import Section from '../ui/Section'
+import Histogram from './Histogram'
 
-export default function OutcomesSection() {
+export default function OutcomesSection({ result }: { result: RunResponse | null }) {
   return (
     <Section title="Most likely outcomes">
-      <Placeholder title="Outcome histogram" owner="Member 3" />
+      <Histogram counts={result?.counts ?? {}} shots={result?.shots ?? 0} />
     </Section>
   )
 }
