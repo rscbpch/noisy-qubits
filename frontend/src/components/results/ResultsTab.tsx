@@ -20,8 +20,8 @@ export default function ResultsTab({ request, result, error, running }: ResultsT
       <ResultBanner run={request && result ? { request, result } : null} running={running} />
       {error && <p className="error" role="alert">{error}</p>}
       <ScoreTiles result={result} />
-      <QubitGraphSection />
-      <OutcomesSection result={result}/>
+      <QubitGraphSection result={result} />
+      <OutcomesSection result={result} />
       <CircuitBox />
     </>
   )
