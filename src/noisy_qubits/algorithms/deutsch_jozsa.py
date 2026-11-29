@@ -17,8 +17,9 @@ from typing import Optional
 
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister, transpile
 from qiskit.quantum_info import Statevector
-from qiskit_aer import AerSimulator
 
+from ..noise import run_counts
+from ..noise.uniform import GATES_1Q, GATES_2Q, GATES_3Q
 from ..result import AlgorithmResult
 
 NAME = "deutsch_jozsa"
@@ -149,6 +150,28 @@ def success_rate(counts: dict[str, int], expected: str, n_inputs: int) -> float:
     return p_zero if expected == "constant" else 1.0 - p_zero
 
 
+score = success_rate  # same name as the other algorithm modules
+
+
+_BASIS = GATES_1Q + GATES_2Q + GATES_3Q
+
+
+def executable(circuit: QuantumCircuit) -> QuantumCircuit:
+    """The circuit with every gate the noise models know about.
+
+    A typed oracle uses multi-controlled X gates. The noise models attach
+    errors to named gates only, so such a gate would run noise-free. This
+    breaks it into cx / ccx / one-qubit gates (no optimisation, so nothing is
+    cancelled away). Circuits that are already fine are returned unchanged.
+    """
+    if all(i.operation.name in _BASIS or i.operation.name in ("measure", "barrier")
+           for i in circuit.data):
+        return circuit
+    out = transpile(circuit, basis_gates=_BASIS, optimization_level=0)
+    out.metadata = circuit.metadata
+    return out
+
+
 def run(
     n_qubits: int = 10,
     shots: int = 1024,
@@ -157,14 +180,13 @@ def run(
     oracle: str = "balanced",
     mask: Optional[int] = None,
     truth_table: Optional[str] = None,
+    device: Optional[str] = None,
     seed: Optional[int] = None,
-    simulator=None,
 ) -> AlgorithmResult:
     """Run Deutsch-Jozsa once.
 
     Same first three arguments as the other algorithms' run().
-    simulator: optional AerSimulator (e.g. AerSimulator.from_backend(fake_device));
-               it replaces noise_model.
+    device: fake device name. Pass the same name to build_noise_model().
     """
     if isinstance(shots, bool) or not isinstance(shots, int) or shots < 1:
         raise InputError("Shots must be a positive whole number.")
@@ -172,12 +194,7 @@ def run(
     m = qc.metadata["n_inputs"]
     expected = qc.metadata["expected"]
 
-    backend = simulator or AerSimulator(noise_model=noise_model)
-    # level 0: keep the circuit as written so no gates are cancelled away.
-    # Typed oracles use mcx, which is decomposed into the backend's gates here.
-    tqc = transpile(qc, backend, optimization_level=0, seed_transpiler=seed)
-    counts = backend.run(tqc, shots=shots, seed_simulator=seed).result().get_counts()
-
+    counts = run_counts(executable(qc), shots, noise_model, device=device, seed=seed)
     answer = "constant" if counts.get("0" * m, 0) / shots > 0.5 else "balanced"
     return AlgorithmResult(
         name=NAME,

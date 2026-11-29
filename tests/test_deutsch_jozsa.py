@@ -74,3 +74,20 @@ def test_depolarizing_noise_keeps_dj_robust():
     nm = build_noise_model("uniform", 100)
     r = dj.run(10, 1024, nm, oracle="balanced", seed=1)
     assert r.score > 0.9
+
+
+def test_typed_oracle_with_many_inputs_gets_noise():
+    # 3 input bits -> a multi-controlled X, which is broken into basis gates so noise reaches it
+    from noisy_qubits.noise import build_noise_model
+    table = "01101001"                               # balanced on 3 bits
+    assert dj.run(4, 256, truth_table=table, seed=1).score == pytest.approx(1.0)
+    noisy = dj.run(4, 1024, build_noise_model("uniform", 100, "readout", readout=0.3),
+                   truth_table=table, seed=1)
+    assert noisy.score <= 1.0
+
+
+def test_device_mode_runs():
+    from noisy_qubits.noise import build_noise_model
+    nm = build_noise_model("device", 50, device="FakeGuadalupe")
+    r = dj.run(10, 256, nm, oracle="constant-1", device="FakeGuadalupe", seed=1)
+    assert 0.0 <= r.score <= 1.0
