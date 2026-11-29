@@ -109,6 +109,28 @@ export interface QubitBloch {
   noisy: BlochVector
 }
 
+export interface StateVectorRow {
+  /** Basis state as a bitstring, like "0110010110". */
+  state: string
+  idealReal: number
+  idealImag: number
+  idealProbability: number
+  /** The noisy side has probabilities only, no amplitudes. */
+  noisyProbability: number
+}
+
+export interface StateVectorData {
+  /** The most likely basis states, 8 by default. */
+  rows: StateVectorRow[]
+  /** State fidelity, ideal vs. noisy (0 to 1). */
+  fidelity: number
+  /** Purity Tr(rho^2) of the noisy state (0 to 1). */
+  purity: number
+  /** Number of basis states, 2^n. */
+  numStates: number
+  /** Probability that stays in the ideal state. */
+  stayProbability: number
+}
 
 export interface RunResponse {
   circuit: Circuit
@@ -126,6 +148,7 @@ export interface RunResponse {
   perQubit: QubitProbability[]
   // bloch and stateVector: Member 3 to define.
   bloch?: QubitBloch[]
+   stateVector?: StateVectorData
 }
 
 // ---------- POST /api/circuit/validate ----------
