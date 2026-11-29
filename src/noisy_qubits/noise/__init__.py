@@ -7,7 +7,7 @@ from qiskit_aer.noise import NoiseModel
 
 from .devices import DEVICES, build_device_noise_model, check_fits, run_counts, transpile_for_device
 from .slider import slider_label, validate_slider
-from .uniform import NOISE_TYPES, build_uniform_noise_model
+from .uniform import DEFAULT_READOUT, NOISE_TYPES, build_uniform_noise_model, readout_flips
 
 NoiseType = Literal[
     "depolarizing", "bit_flip", "phase_flip", "amplitude_damping", "readout"
@@ -17,6 +17,7 @@ Mode = Literal["uniform", "device"]
 __all__ = [
     "build_noise_model", "slider_label", "NoiseType", "Mode", "NOISE_TYPES",
     "DEVICES", "check_fits", "run_counts", "transpile_for_device",
+    "DEFAULT_READOUT", "readout_flips",
 ]
 
 

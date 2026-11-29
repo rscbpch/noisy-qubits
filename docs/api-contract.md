@@ -47,4 +47,6 @@ this contract, but the text is not in our copy.
 6. The sample UI has an "Add readout error" checkbox, sent as `readoutError`
    (true or false). `build_noise_model` needs an amount from 0 to 1. Which
    amount should the API use? (Member 5 may need to answer.)
+   **Answer (Member 5):** `readout=DEFAULT_READOUT` (2%) when `readoutError` is
+   true, 0 otherwise. Fixed, not tied to the slider. See `docs/noise-contract.md`.
 7. What error shape should `/api/run` and `/api/qasm` return for invalid input?

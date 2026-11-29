@@ -21,9 +21,28 @@ GATES_2Q = ["cx", "cy", "cz", "cp", "swap", "crx", "cry", "crz"]
 GATES_3Q = ["ccx"]
 
 
+# What the "Add readout error" checkbox adds in uniform mode: close to the
+# median readout error of the three fake devices (1.0% to 1.6%).
+DEFAULT_READOUT = 0.02
+
+# A 1 is misread as 0 this many times as often as a 0 is misread as 1.
+# The fake devices give about 2 (Guadalupe 4, Kolkata 1, Montreal 2): a |1>
+# can decay during the measurement, a |0> cannot.
+READOUT_ASYMMETRY = 2.0
+
+MAX_READOUT = 0.5  # above this a reading is worse than a coin flip
+
+
+def readout_flips(r: float) -> tuple[float, float]:
+    """(P(read 1 | 0), P(read 0 | 1)) for an average readout error r."""
+    k = READOUT_ASYMMETRY
+    return 2 * r / (1 + k), 2 * k * r / (1 + k)
+
+
 def _readout_error(r: float) -> ReadoutError:
-    """Symmetric readout error: each measured bit flips with probability r."""
-    return ReadoutError([[1 - r, r], [r, 1 - r]])
+    """Asymmetric readout error with average flip probability r."""
+    p01, p10 = readout_flips(r)
+    return ReadoutError([[1 - p01, p01], [p10, 1 - p10]])
 
 
 def _per_qubit_error(noise_type: str, p: float):
@@ -48,8 +67,8 @@ def build_uniform_noise_model(
 ) -> NoiseModel:
     if noise_type not in NOISE_TYPES:
         raise ValueError(f"Unknown noise type {noise_type!r}; choose one of {NOISE_TYPES}.")
-    if not 0 <= readout <= 1:
-        raise ValueError(f"Readout error must be between 0 and 1, got {readout}.")
+    if not 0 <= readout <= MAX_READOUT:
+        raise ValueError(f"Readout error must be between 0 and {MAX_READOUT}, got {readout}.")
     p1, p2 = uniform_errors(slider)
     nm = NoiseModel(basis_gates=GATES_1Q + GATES_2Q + GATES_3Q)
 

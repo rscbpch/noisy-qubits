@@ -54,11 +54,27 @@ def test_depolarizing_degrades_a_deep_circuit():
 
 
 def test_readout_error_flips_measurements():
-    qc = QuantumCircuit(1, 1)
-    qc.measure(0, 0)
+    # Average 0.3, asymmetric 2:1: a 0 reads as 1 with 0.2, a 1 reads as 0 with 0.4.
     nm = build_noise_model("uniform", 1, readout=0.3)
-    counts = AerSimulator(noise_model=nm).run(qc, shots=4096).result().get_counts()
-    assert 0.6 < counts.get("0", 0) / 4096 < 0.8
+    zero = QuantumCircuit(1, 1)
+    zero.measure(0, 0)
+    one = QuantumCircuit(1, 1)
+    one.x(0)
+    one.measure(0, 0)
+    assert 0.15 < _p(zero, nm, "1") < 0.25
+    assert 0.35 < _p(one, nm, "0") < 0.45
+
+
+def test_readout_flips_average_and_ratio():
+    from noisy_qubits.noise import DEFAULT_READOUT, readout_flips
+    p01, p10 = readout_flips(DEFAULT_READOUT)
+    assert (p01 + p10) / 2 == pytest.approx(DEFAULT_READOUT)
+    assert p10 == pytest.approx(2 * p01)
+
+
+def test_readout_above_half_is_rejected():
+    with pytest.raises(ValueError):
+        build_noise_model("uniform", 10, readout=0.6)
 
 
 def _p(qc, nm, key, shots=4096):

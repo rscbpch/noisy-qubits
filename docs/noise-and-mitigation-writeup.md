@@ -46,6 +46,11 @@ ideal without noise).
   76), but at that point the fit rested on a raw score of 6% and one correct shot out of 1024
   at x3. A result now counts only if the lowest measured score is at least 10 shots' worth.
   The honest figure is +33.
+- **Readout error: 2%, asymmetric 2:1.** The checkbox adds a fixed 2%, close to the median of the
+  three fake devices (1.0% to 1.6%, mean up to 2.5%). On those devices a 1 is misread as 0 about
+  twice as often as the reverse (a |1> can decay during the measurement), so ours does the same
+  with the same average. Answers with many 1s suffer a little more. The readout row of the
+  table did not change: every algorithm still passes at 5%.
 - **Folding.** Only gates whose inverse exists in the noise model are folded, and rz is skipped
   in device mode (it is virtual on IBM hardware).
 

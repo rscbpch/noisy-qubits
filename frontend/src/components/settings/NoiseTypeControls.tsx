@@ -28,7 +28,7 @@ export default function NoiseTypeControls({ settings, onChange }: ControlProps) 
           ))}
         </select>
       </Field>
-      <CheckField label="Add readout error" checked={settings.readoutError}
+      <CheckField label="Add readout error (2%)" checked={settings.readoutError}
         onChange={(readoutError) => onChange({ readoutError })} />
     </>
   )
