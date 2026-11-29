@@ -123,5 +123,29 @@ class DeviceInfo(Camel):
     num_qubits: int
 
 
+# ---------- POST /api/circuit/validate ----------
+class ValidateRequest(Camel):
+    # "qasm" is added with the QASM import.
+    format: Literal["gates"]
+    # 200 gate lines need far less; the cap only stops huge requests.
+    text: StrictStr = Field(max_length=20_000)
+    num_qubits: StrictInt
+
+
+class LineErrorBody(Camel):
+    line: Optional[int]  # null when no single line is at fault
+    message: str
+
+
+class ValidateOk(Camel):
+    ok: Literal[True]
+    circuit: Circuit
+
+
+class ValidateFailed(Camel):
+    ok: Literal[False]
+    errors: list[LineErrorBody]
+
+
 class ErrorBody(BaseModel):
     message: str

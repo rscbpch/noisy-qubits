@@ -8,17 +8,23 @@ Every error has the body {"message": "..."} so the website can show it as is.
 from __future__ import annotations
 
 import logging
+from dataclasses import asdict
+from typing import Union
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from ..algorithms import ALGORITHM_INFO
+from ..gate_text import parse_gates
 from ..noise import DEVICES
 from ..noise.devices import get_backend
 from ..testflow import run_test
-from .schemas import AlgorithmInfo, DeviceInfo, ErrorBody, RunRequest, RunResponse
-from .serialize import outcome_to_json, params_to_kwargs
+from .schemas import (
+    AlgorithmInfo, DeviceInfo, ErrorBody, RunRequest, RunResponse,
+    ValidateFailed, ValidateOk, ValidateRequest,
+)
+from .serialize import circuit_to_json, outcome_to_json, params_to_kwargs
 
 log = logging.getLogger("noisy_qubits.api")
 app = FastAPI(title="Noisy Qubits API")
@@ -80,3 +86,13 @@ def run(request: RunRequest) -> dict:
         zne_on=request.zne,
     )
     return outcome_to_json(outcome)
+
+
+@app.post("/api/circuit/validate", response_model=Union[ValidateOk, ValidateFailed],
+          responses={422: {"model": ErrorBody}})
+def validate_circuit(request: ValidateRequest) -> dict:
+    # Mistakes in the typed text are a normal answer (ok: false), not a 422.
+    result = parse_gates(request.text, request.num_qubits)
+    if result.circuit is None:
+        return {"ok": False, "errors": [asdict(e) for e in result.errors]}
+    return {"ok": True, "circuit": circuit_to_json(result.circuit)}
