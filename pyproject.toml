@@ -11,10 +11,18 @@ dependencies = [
     "matplotlib",
     "pylatexenc",
     "qiskit-ibm-runtime>=0.52.1",
+    "fastapi>=0.162.5",
+    "uvicorn[standard]>=0.54.0",
 ]
 
 [dependency-groups]
-dev = ["jupyterlab", "nbconvert", "nbformat", "pytest"]
+dev = [
+    "httpx>=0.28.1",
+    "jupyterlab",
+    "nbconvert",
+    "nbformat",
+    "pytest",
+]
 
 [build-system]
 requires = ["hatchling"]
