@@ -18,6 +18,8 @@ import { TABS, type TabId } from './tabs'
 export default function App() {
   const [settings, setSettings] = useState<Settings>(INITIAL_SETTINGS)
   const [tabId, setTabId] = useState<TabId>('results')
+  // Kept here so the typed gates survive switching tabs.
+  const [gateText, setGateText] = useState('')
   const { algorithms, devices, error: loadError } = useCatalog()
   const request = toRequest(settings)
   const test = useTestRun(request)
@@ -54,6 +56,7 @@ export default function App() {
             error: test.error,
             running: test.running,
             devices: deviceRuns,
+            gateBox: { text: gateText, numQubits: settings.nQubits, onChange: setGateText },
           })}
         </Card>
       }

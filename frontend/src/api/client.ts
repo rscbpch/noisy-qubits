@@ -2,7 +2,7 @@
 // Fake data is used unless VITE_USE_MOCK=false (see frontend/.env.example).
 import { ALGORITHMS, DEVICES } from '../data/algorithms'
 import { mockRun } from './mock'
-import type { AlgorithmInfo, DeviceInfo, RunRequest, RunResponse } from './types'
+import type { AlgorithmInfo, DeviceInfo, RunRequest, RunResponse, ValidateResponse } from './types'
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 
@@ -38,6 +38,12 @@ export function getAlgorithms(): Promise<AlgorithmInfo[]> {
 
 export function getDevices(): Promise<DeviceInfo[]> {
   return USE_MOCK ? Promise.resolve(DEVICES) : request('/api/devices')
+}
+
+/** Checks the gate text box. The parser exists only in Python, so there is no fake version. */
+export function validateGates(input: { text: string; numQubits: number }): Promise<ValidateResponse> {
+  if (USE_MOCK) return Promise.reject(new Error('The preview needs the API. It does not work with sample data.'))
+  return request('/api/circuit/validate', { format: 'gates', ...input })
 }
 
 export function runTest(body: RunRequest): Promise<RunResponse> {

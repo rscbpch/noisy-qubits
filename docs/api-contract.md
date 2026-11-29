@@ -18,7 +18,7 @@ converts from Python's snake_case.
 | `GET /api/algorithms` | none | `AlgorithmInfo[]` | built (Member 1) |
 | `GET /api/devices` | none | `DeviceInfo[]` | built (Member 1) |
 | `POST /api/run` | `RunRequest` | `RunResponse` | built (Member 1) |
-| `POST /api/circuit/validate` | `ValidateRequest` | `ValidateResponse` | not built (Member 2) |
+| `POST /api/circuit/validate` | `ValidateRequest` | `ValidateResponse` | built for gate text (Member 2) |
 | `POST /api/qasm` | `QasmRequest` | `QasmResponse` | not built (Member 2) |
 
 `/api/compare` (Member 3) is not defined here.
@@ -52,6 +52,26 @@ passLine, verdict, mitigation, perQubit}`
 2. Otherwise, if `zne` is on, run ZNE (noise x1, x2, x3 by gate folding).
 3. `mitigation.mitigated` at or above `passLine` **and** `mitigation.reliable`
    gives `RECOVERED`. Anything else gives `FAIL`.
+
+## `POST /api/circuit/validate`
+
+Request: `{format: "gates", text, numQubits}`. `format: "qasm"` is not built yet
+and gets a 422.
+
+Response: `{ok: true, circuit}` or `{ok: false, errors: [{line, message}]}`.
+`line` counts every line from 1, and is `null` if no single line is at fault
+(for example, no gates at all). At most 20 errors are returned.
+
+Gate text rules (`src/noisy_qubits/gate_text.py`, the only parser):
+
+- One gate per line, at most 200 lines. Blank lines and lines starting with `#`
+  are ignored but count towards the limit.
+- `H X Y Z S T RX RY RZ CX CZ SWAP CP CCX`, in upper or lower case. `RX`, `RY`,
+  `RZ` and `CP` need an angle in brackets. Controls come first.
+- Angles are radians: numbers and `pi` with `+ - * /` and brackets.
+- `numQubits` is 2 to 10, and qubits are numbered from 0. A wrong `numQubits`,
+  or a text over 20,000 characters, is a 422.
+- The returned circuit has no measurements.
 
 ## `circuit.ops`
 
