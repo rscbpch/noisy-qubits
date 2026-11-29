@@ -41,8 +41,9 @@ def score(counts: dict[str, int], **params) -> float   # the Section 4 score
 def run(..., shots=1024, noise_model=None) -> AlgorithmResult
 ```
 
-`run()` is just build + simulate + `score()`. Superposition already follows
-this (`uniformity()` is its score function).
+`run()` is just build + simulate + `score()`. All five algorithm modules
+follow this. `scoring.score_function(result)` gives the right `score_fn` for
+`zne` from a finished run.
 
 ## 3. Mitigation (ZNE)
 
