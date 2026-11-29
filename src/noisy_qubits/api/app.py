@@ -15,16 +15,18 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from ..algorithms import ALGORITHM_INFO
+from ..algorithms import ALGORITHM_INFO, deutsch_jozsa, qft, qpe, simon, superposition
+from ..circuit_run import run_circuit
 from ..gate_text import parse_gates
 from ..noise import DEVICES
 from ..noise.devices import get_backend
+from ..qasm_io import export_qasm, parse_qasm
 from ..testflow import run_test
 from .schemas import (
-    AlgorithmInfo, DeviceInfo, ErrorBody, RunRequest, RunResponse,
-    ValidateFailed, ValidateOk, ValidateRequest,
+    AlgorithmInfo, DeviceInfo, ErrorBody, QasmRequest, QasmResponse, RunRequest, RunResponse,
+    RunCircuitOk, RunCircuitRequest, ValidateFailed, ValidateOk, ValidateRequest,
 )
-from .serialize import circuit_to_json, outcome_to_json, params_to_kwargs
+from .serialize import circuit_run_to_json, circuit_to_json, outcome_to_json, params_to_kwargs
 
 log = logging.getLogger("noisy_qubits.api")
 app = FastAPI(title="Noisy Qubits API")
@@ -88,11 +90,64 @@ def run(request: RunRequest) -> dict:
     return outcome_to_json(outcome)
 
 
+def _parse(request):
+    """Gate text or QASM -> ParseResult."""
+    if request.format == "qasm":
+        return parse_qasm(request.text)
+    return parse_gates(request.text, request.num_qubits)
+
+
+def _text_errors(result) -> dict:
+    return {"ok": False, "errors": [asdict(e) for e in result.errors]}
+
+
 @app.post("/api/circuit/validate", response_model=Union[ValidateOk, ValidateFailed],
           responses={422: {"model": ErrorBody}})
 def validate_circuit(request: ValidateRequest) -> dict:
     # Mistakes in the typed text are a normal answer (ok: false), not a 422.
-    result = parse_gates(request.text, request.num_qubits)
+    result = _parse(request)
     if result.circuit is None:
-        return {"ok": False, "errors": [asdict(e) for e in result.errors]}
+        return _text_errors(result)
     return {"ok": True, "circuit": circuit_to_json(result.circuit)}
+
+
+_BUILDERS = {
+    "superposition": superposition.build,
+    "deutsch_jozsa": deutsch_jozsa.build,
+    "qft": qft.build,
+    "qpe": qpe.build,
+    "simon": simon.build,
+}
+
+
+@app.post("/api/qasm", response_model=QasmResponse, responses={422: {"model": ErrorBody}})
+def qasm(request: QasmRequest) -> dict:
+    # The user-level circuit, not run and not transpiled for a device.
+    circuit = _BUILDERS[request.params.algorithm](**params_to_kwargs(request))
+    notes = []
+    if circuit.metadata and circuit.metadata.get("oracle") == "balanced":
+        # build() picks a random balanced oracle each time it is called.
+        notes.append("The balanced oracle is chosen at random, so a test run may use a different one.")
+    return {"qasm": export_qasm(circuit, notes)}
+
+
+@app.post("/api/run-circuit", response_model=Union[RunCircuitOk, ValidateFailed],
+          responses={422: {"model": ErrorBody}, 500: {"model": ErrorBody}})
+def run_own_circuit(request: RunCircuitRequest) -> dict:
+    # A plain def, like /api/run, so a slow simulation runs in a worker thread.
+    # Mistakes in the text are answered as in /api/circuit/validate.
+    parsed = _parse(request)
+    if parsed.circuit is None:
+        return _text_errors(parsed)
+    outcome = run_circuit(
+        parsed.circuit,
+        mode=request.mode,
+        slider=request.slider,
+        noise_type=request.noise_type,
+        readout_error=request.readout_error,
+        device=request.device,
+        shots=request.shots,
+        expected=request.expected,
+        zne_on=request.zne,
+    )
+    return circuit_run_to_json(parsed.circuit, outcome)

@@ -60,8 +60,8 @@ export interface DeviceInfo {
 
 // ---------- POST /api/run ----------
 
-export interface RunRequest {
-  params: AlgorithmParams
+/** The noise choices shared by /api/run and /api/run-circuit. */
+export interface NoiseSettings {
   mode: NoiseMode
   /** Required when mode is 'device'. One device per request. */
   device?: DeviceId
@@ -72,6 +72,10 @@ export interface RunRequest {
   slider: number
   shots: number
   zne: boolean
+}
+
+export interface RunRequest extends NoiseSettings {
+  params: AlgorithmParams
 }
 
 export interface ZneData {
@@ -125,6 +129,42 @@ export interface ValidationError {
 export type ValidateResponse =
   | { ok: true; circuit: Circuit }
   | { ok: false; errors: ValidationError[] }
+
+// ---------- POST /api/run-circuit (docs/run-circuit.md) ----------
+
+export type RunCircuitRequest = ValidateRequest & NoiseSettings & {
+  /** The correct answer. Without it there is no verdict and no ZNE. */
+  expected?: string
+}
+
+export interface CircuitScoring {
+  expected: string
+  /** Exact probability of the expected bitstring without noise. */
+  idealScore: number
+  score: number
+  passLine: number
+  verdict: Verdict
+  mitigation: ZneData | null
+}
+
+export interface CircuitRunResponse {
+  ok: true
+  /** The user's circuit, without any measurements added for the run. */
+  circuit: Circuit
+  sliderLabel: string
+  shots: number
+  addedMeasurements: boolean
+  /** Exact, without noise. */
+  idealProbabilities: Record<string, number>
+  counts: Record<string, number>
+  /** Hellinger fidelity of the noisy counts and the exact ideal, 0 to 1. */
+  fidelity: number
+  /** The same for a noise-free sample with as many shots. */
+  noiselessFidelity: number
+  scoring: CircuitScoring | null
+}
+
+export type RunCircuitResponse = CircuitRunResponse | { ok: false; errors: ValidationError[] }
 
 // ---------- POST /api/qasm ----------
 

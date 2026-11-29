@@ -2,7 +2,10 @@
 // Fake data is used unless VITE_USE_MOCK=false (see frontend/.env.example).
 import { ALGORITHMS, DEVICES } from '../data/algorithms'
 import { mockRun } from './mock'
-import type { AlgorithmInfo, DeviceInfo, RunRequest, RunResponse, ValidateResponse } from './types'
+import type {
+  AlgorithmInfo, AlgorithmParams, DeviceInfo, QasmResponse, RunCircuitRequest, RunCircuitResponse,
+  RunRequest, RunResponse, ValidateRequest, ValidateResponse,
+} from './types'
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 
@@ -40,10 +43,23 @@ export function getDevices(): Promise<DeviceInfo[]> {
   return USE_MOCK ? Promise.resolve(DEVICES) : request('/api/devices')
 }
 
-/** Checks the gate text box. The parser exists only in Python, so there is no fake version. */
-export function validateGates(input: { text: string; numQubits: number }): Promise<ValidateResponse> {
-  if (USE_MOCK) return Promise.reject(new Error('The preview needs the API. It does not work with sample data.'))
-  return request('/api/circuit/validate', { format: 'gates', ...input })
+/** For features whose logic exists only in Python, so there is no fake version. */
+function needsApi<T>(path: string, body: unknown): Promise<T> {
+  if (USE_MOCK) return Promise.reject(new Error('This needs the API. It does not work with sample data.'))
+  return request(path, body)
+}
+
+/** Checks the user's gate text or QASM. */
+export function validateCircuit(body: ValidateRequest): Promise<ValidateResponse> {
+  return needsApi('/api/circuit/validate', body)
+}
+
+export function runCircuit(body: RunCircuitRequest): Promise<RunCircuitResponse> {
+  return needsApi('/api/run-circuit', body)
+}
+
+export function exportQasm(params: AlgorithmParams): Promise<QasmResponse> {
+  return needsApi('/api/qasm', { params })
 }
 
 export function runTest(body: RunRequest): Promise<RunResponse> {

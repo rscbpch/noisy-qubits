@@ -18,8 +18,9 @@ converts from Python's snake_case.
 | `GET /api/algorithms` | none | `AlgorithmInfo[]` | built (Member 1) |
 | `GET /api/devices` | none | `DeviceInfo[]` | built (Member 1) |
 | `POST /api/run` | `RunRequest` | `RunResponse` | built (Member 1) |
-| `POST /api/circuit/validate` | `ValidateRequest` | `ValidateResponse` | built for gate text (Member 2) |
-| `POST /api/qasm` | `QasmRequest` | `QasmResponse` | not built (Member 2) |
+| `POST /api/circuit/validate` | `ValidateRequest` | `ValidateResponse` | built (Member 2) |
+| `POST /api/qasm` | `QasmRequest` | `QasmResponse` | built (Member 2) |
+| `POST /api/run-circuit` | `RunCircuitRequest` | `RunCircuitResponse` | built (Member 2), **awaiting Member 1** |
 
 `/api/compare` (Member 3) is not defined here.
 
@@ -55,8 +56,7 @@ passLine, verdict, mitigation, perQubit}`
 
 ## `POST /api/circuit/validate`
 
-Request: `{format: "gates", text, numQubits}`. `format: "qasm"` is not built yet
-and gets a 422.
+Request: `{format: "gates", text, numQubits}` or `{format: "qasm", text}`.
 
 Response: `{ok: true, circuit}` or `{ok: false, errors: [{line, message}]}`.
 `line` counts every line from 1, and is `null` if no single line is at fault
@@ -72,6 +72,34 @@ Gate text rules (`src/noisy_qubits/gate_text.py`, the only parser):
 - `numQubits` is 2 to 10, and qubits are numbered from 0. A wrong `numQubits`,
   or a text over 20,000 characters, is a 422.
 - The returned circuit has no measurements.
+
+QASM rules (`src/noisy_qubits/qasm_io.py`, project description Section 13.3):
+
+- OpenQASM 2.0, at most 100 KB, 2 to 10 qubits in total, at most 10 classical
+  bits and 200 gate lines. `measure` and `barrier` do not count as gate lines.
+- `h x y z s t rx ry rz cx cz swap cp ccx` and `measure`. `barrier` is accepted
+  and left out of the returned circuit.
+- Only `include "qelib1.inc"`. No custom gates, `opaque`, `if`, `reset`, loops or
+  subroutines. No gate on a qubit after it is measured.
+- One statement can be at most 200 characters.
+
+## `POST /api/qasm`
+
+Request: `{params}` (as for `/api/run`). Response: `{qasm}`: OpenQASM 2.0 of the
+user-level circuit, with one register `q` and one `c`.
+
+- Gates with 3 or more controls (`mcx`) are written as basic gates, with a
+  comment. The result can be longer than the 200-line import limit; a second
+  comment then says so.
+- **Open issue:** the balanced Deutsch-Jozsa oracle is random on every call, so
+  the exported circuit can differ from the one a run used. A comment says so.
+
+## Running the user's own circuit
+
+`POST /api/run-circuit` runs gate text or QASM with noise. It is separate from
+`/api/run`, which is unchanged. Request, response and rules are in
+[`run-circuit.md`](run-circuit.md). **Proposed by Member 2 and not yet agreed by
+Member 1.**
 
 ## `circuit.ops`
 
@@ -101,7 +129,8 @@ Gate text rules (`src/noisy_qubits/gate_text.py`, the only parser):
    Superposition's score is now the per-qubit bias score (about 0.97 ideal),
    not uniformity.
 4. **Typed Deutsch-Jozsa oracle (`mcx`):** the API does **not** decompose it,
-   because the diagram must match the user-level circuit and the QASM tab.
+   because the diagram must match the user-level circuit. (QASM export is the one
+   exception, see `POST /api/qasm`.)
    Gates are sent as `mcx` with the controls first and the target last (with
    2 input bits it is `ccx`). **Frontend to do:** add `mcx` to `GateName` and
    draw it like `ccx` (a dot on every control, a target on the last qubit).

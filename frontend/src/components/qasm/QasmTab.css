@@ -4,3 +4,5 @@
 .error-list { margin: 0; padding: 0; list-style: none; }
 .preview-message { margin: 4px 0; color: var(--muted); font-size: 12px; }
 .preview-outdated { opacity: .45; }
+.qasm-code { max-height: 420px; margin: 0; padding: 14px; overflow: auto; color: var(--code-text); font: 12.5px var(--font-mono); background: var(--code-bg); border-radius: 8px; }
+.qasm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
