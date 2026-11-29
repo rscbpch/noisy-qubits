@@ -123,5 +123,105 @@ class DeviceInfo(Camel):
     num_qubits: int
 
 
+# ---------- POST /api/circuit/validate ----------
+class ValidateGates(Camel):
+    format: Literal["gates"]
+    # 200 gate lines need far less; the cap only stops huge requests.
+    text: StrictStr = Field(max_length=20_000)
+    num_qubits: StrictInt
+
+
+class ValidateQasm(Camel):
+    format: Literal["qasm"]
+    # The real limit is 100 KB, reported as a normal error by qasm_io.py.
+    text: StrictStr = Field(max_length=200_000)
+
+
+ValidateRequest = Annotated[Union[ValidateGates, ValidateQasm], Field(discriminator="format")]
+
+
+class LineErrorBody(Camel):
+    line: Optional[int]  # null when no single line is at fault
+    message: str
+
+
+class ValidateOk(Camel):
+    ok: Literal[True]
+    circuit: Circuit
+
+
+class ValidateFailed(Camel):
+    ok: Literal[False]
+    errors: list[LineErrorBody]
+
+
+# ---------- POST /api/qasm ----------
+class QasmRequest(Camel):
+    params: Params
+
+
+class QasmResponse(Camel):
+    qasm: str
+
+
+# ---------- POST /api/run-circuit (docs/run-circuit.md) ----------
+class RunNoise(Camel):
+    """The noise settings, as in RunRequest, plus the optional expected answer."""
+
+    expected: Optional[StrictStr] = Field(default=None, max_length=10)
+    mode: Literal["uniform", "device"]
+    device: Optional[DeviceId] = None
+    noise_type: NoiseTypeId = "depolarizing"
+    readout_error: StrictBool = False
+    slider: StrictInt = Field(ge=1, le=100)
+    shots: StrictInt = Field(ge=MIN_SHOTS, le=MAX_SHOTS)
+    zne: StrictBool = False
+
+    @model_validator(mode="after")
+    def _device_needed(self):
+        if self.mode == "device" and self.device is None:
+            raise ValueError("Pick a device when the noise mode is 'device'.")
+        return self
+
+
+class RunGates(RunNoise):
+    format: Literal["gates"]
+    text: StrictStr = Field(max_length=20_000)
+    num_qubits: StrictInt
+
+
+class RunQasm(RunNoise):
+    format: Literal["qasm"]
+    text: StrictStr = Field(max_length=200_000)
+
+
+RunCircuitRequest = Annotated[Union[RunGates, RunQasm], Field(discriminator="format")]
+
+
+class CircuitScoring(Camel):
+    expected: str
+    ideal_score: float
+    score: float
+    pass_line: float
+    verdict: Literal["PASS", "RECOVERED", "FAIL"]
+    mitigation: Optional[ZneData]
+
+
+class CircuitRunBody(Camel):
+    circuit: Circuit
+    slider_label: str
+    shots: int
+    added_measurements: bool
+    ideal_probabilities: dict[str, float]
+    counts: dict[str, int]
+    fidelity: float
+    noiseless_fidelity: float
+    scoring: Optional[CircuitScoring]  # null without an expected bitstring
+
+
+class RunCircuitOk(CircuitRunBody):
+    ok: Literal[True]
+
+
 class ErrorBody(BaseModel):
     message: str

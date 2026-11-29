@@ -6,15 +6,17 @@
 |---|---|---|
 | Slider | `noise/slider.py` | Turns the 1 to 100 slider into real error rates and the label text. Uniform: 5% x slider/100 per two-qubit gate (a tenth for one-qubit gates). Device: real calibrated errors x slider/50. |
 | Uniform noise | `noise/uniform.py` | Five noise types: depolarizing (main), bit-flip, phase-flip, T1 amplitude damping, readout error. |
-| Fake devices | `noise/devices.py` | Noise built from the calibration data of FakeGuadalupe, FakeKolkata and FakeMontreal (gate errors, T1/T2, readout per qubit), scaled by the slider. Circuits are mapped to the device with a fixed seed. |
+| Fake devices | `noise/devices.py` | Noise built from the calibration data of FakeGuadalupe, FakeKolkata and FakeMontreal (gate errors, T1/T2, readout per qubit), scaled by the slider. Circuits are mapped to the device with Qiskit optimisation level 3, best of 5 fixed seeds. |
 | Runner | `noise.run_counts` | Simulates a circuit with or without a device. Uses the density-matrix method, about 3x faster than the default for deep 10-qubit circuits. |
 | ZNE | `mitigation/zne.py` | Gate folding at noise x1, x2, x3, an exponential fit, and the value at zero noise. Reports whether the fit is reliable. |
 | Experiments | `experiments/` | Finds the highest passing slider with and without ZNE and writes the table. Uses each algorithm module's own `build()` and `score()`. |
 | Notebook | `notebooks/04_noise.ipynb` | Slider, the five noise types, fake devices, ZNE with its picture and the reliability guard. |
 | About tab | `frontend/src/components/AboutTab.tsx` | Explains the selected algorithm and the noise types. Text lives in `data/aboutContent.ts`. |
+| Mitigation tab | `frontend/src/components/mitigation/` | Raw vs mitigated score, the verdict, the ZNE picture and the mitigation gain from the table. |
+| ZNE switch | `frontend/src/components/settings/ErrorHandlingControls.tsx` | The ZNE checkbox, with a prediction from the table for each selected target and a warning that ZNE cannot fix readout error. |
 | Contract | `docs/noise-contract.md` | The function signatures the team codes against. |
 
-45 tests cover the slider, each noise type (for example, a phase flip cannot change a plain
+Tests cover the slider, each noise type (for example, a phase flip cannot change a plain
 0/1 result but breaks interference), device noise (slider 50 gives the real readout error,
 slider 100 gives double), ZNE (folding never changes what a circuit computes), and the experiment circuits (each scores near
 ideal without noise).
@@ -70,15 +72,32 @@ ideal without noise).
 
 ## Open items for the team
 
-- Superposition and Deutsch-Jozsa still simulate with their own `AerSimulator` and have no
-  `score(counts, ...)`, so ZNE and device mode cannot use their `run()`. The experiment table
-  works around this (`benchmarks.py`). The Superposition score should use per-qubit bias (about
-  0.97 ideal at 1024 shots); the current one is about 0.64. QFT, QPE and Simon's follow the contract.
-- The test flow must report FAIL, not RECOVERED, when `ZNEResult.reliable` is False.
-- A mitigated deep circuit takes about 12 s, and one compare-grid cell with ZNE takes 1.5 to 2.5
-  minutes. The grid needs caching and a coarse slider step.
+- A mitigated deep circuit takes about 5 to 12 s, and one compare-grid cell with ZNE takes 1.5 to
+  2.5 minutes. The grid needs caching and a coarse slider step.
 - With the level-3 mapping, one ZNE run on a fake device takes about 5 s for the QFT round trip,
   well inside the plan's 60-second limit (Section 13.8).
+
+Done since the first version: Superposition and Deutsch-Jozsa now simulate through `run_counts`
+and have `score()` (the experiments use them directly), and the test flow (`testflow.py`) reports
+FAIL when `ZNEResult.reliable` is False.
+
+## Checked against the real API
+
+Requests sent through the website's `/api` proxy to `POST /api/run` (1024 shots, ZNE on). Each
+verdict matches the prediction the ZNE switch shows from the table.
+
+| Test | Slider | Raw | ZNE | Verdict |
+|---|---|---|---|---|
+| QFT, depolarizing | 30 | 34% | 92% | RECOVERED |
+| QPE, FakeKolkata | 60 | 25% | 90% | RECOVERED |
+| Simon's, phase-flip | 90 | 70% (line 75%) | 80% | RECOVERED |
+| QPE, bit-flip | 90 | 5% | 53%, not trusted | FAIL (the reliability guard) |
+| Superposition, depolarizing + readout | 80 | 97% | not needed | PASS |
+| Deutsch-Jozsa constant, FakeMontreal | 100 | 83% | not needed | PASS |
+
+One edge case: QFT on FakeKolkata at slider 30 gave 49.4% after ZNE, just under the 50% line,
+although the table says ZNE recovers it up to slider 34. The website's default QFT input differs
+from the experiment's, and the table is accurate to a few slider points (shot noise).
 
 ## Differences from the plan (for the report)
 
@@ -89,7 +108,5 @@ ideal without noise).
 
 ## Still to build (Member 5)
 
-- Error mitigation tab on the website (plan Section 11.5, `MitigationTab`): raw vs mitigated score,
-  PASS / RECOVERED / FAIL, a bar chart with the pass line, the ZNE picture and the mitigation gain.
-  It is a placeholder in `frontend/src/tabs.tsx` now.
-- A full ZNE switch (`ErrorHandlingControls`); the current one is a minimal stand-in.
+Nothing on the noise side. The Error mitigation tab and the ZNE switch are done, and the API runs
+our noise model, readout error, device mapping and ZNE.

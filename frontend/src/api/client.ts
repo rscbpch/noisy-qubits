@@ -2,9 +2,22 @@
 // Fake data is used unless VITE_USE_MOCK=false (see frontend/.env.example).
 import { ALGORITHMS, DEVICES } from '../data/algorithms'
 import { mockRun } from './mock'
-import type { AlgorithmInfo, DeviceInfo, RunRequest, RunResponse } from './types'
+import type {
+  AlgorithmInfo, AlgorithmParams, DeviceInfo, QasmResponse, RunCircuitRequest, RunCircuitResponse,
+  RunRequest, RunResponse, ValidateRequest, ValidateResponse,
+} from './types'
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
+
+/** Every API error has the body {"message": "..."}, written for the user. */
+async function errorMessage(response: Response): Promise<string> {
+  const body: unknown = await response.json().catch(() => null)
+  const message = (body as { message?: unknown } | null)?.message
+  // No message means something else answered, such as the proxy when the API is off.
+  return typeof message === 'string'
+    ? message
+    : `The API returned an error (${response.status}). Is it running?`
+}
 
 async function request<T>(path: string, body?: unknown): Promise<T> {
   let response: Response
@@ -18,10 +31,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   } catch {
     throw new Error('Cannot reach the API. Is it running?')
   }
-  if (!response.ok) {
-    // The error format is still an open question (docs/api-contract.md).
-    throw new Error(`The API returned an error (${response.status}).`)
-  }
+  if (!response.ok) throw new Error(await errorMessage(response))
   return (await response.json()) as T
 }
 
@@ -31,6 +41,25 @@ export function getAlgorithms(): Promise<AlgorithmInfo[]> {
 
 export function getDevices(): Promise<DeviceInfo[]> {
   return USE_MOCK ? Promise.resolve(DEVICES) : request('/api/devices')
+}
+
+/** For features whose logic exists only in Python, so there is no fake version. */
+function needsApi<T>(path: string, body: unknown): Promise<T> {
+  if (USE_MOCK) return Promise.reject(new Error('This needs the API. It does not work with sample data.'))
+  return request(path, body)
+}
+
+/** Checks the user's gate text or QASM. */
+export function validateCircuit(body: ValidateRequest): Promise<ValidateResponse> {
+  return needsApi('/api/circuit/validate', body)
+}
+
+export function runCircuit(body: RunCircuitRequest): Promise<RunCircuitResponse> {
+  return needsApi('/api/run-circuit', body)
+}
+
+export function exportQasm(params: AlgorithmParams): Promise<QasmResponse> {
+  return needsApi('/api/qasm', { params })
 }
 
 export function runTest(body: RunRequest): Promise<RunResponse> {
