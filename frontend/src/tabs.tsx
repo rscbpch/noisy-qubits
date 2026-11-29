@@ -5,11 +5,18 @@ import AboutPanel from './components/about/AboutPanel'
 import MitigationTab from './components/mitigation/MitigationTab'
 import ResultsTab, { type ResultsTabProps } from './components/results/ResultsTab'
 import Placeholder from './components/ui/Placeholder'
-import DeviceComparison from './components/devices/DeviceComparison'
+import DeviceComparison, { type Bar } from './components/devices/DeviceComparison'
 
 /** What a tab may use to draw itself. */
 export interface TabContext extends ResultsTabProps {
   algorithm: AlgorithmId
+  devices: {
+    bars: Bar[]
+    passLine?: number
+    baseline?: number
+    hasResults: boolean
+    loading: boolean
+  }
 }
 
 interface Tab {
@@ -18,12 +25,6 @@ interface Tab {
   render: (context: TabContext) => ReactNode
 }
 
-const bars = [
-  { id: "uniform", label: "Uniform noise", score: 0.97 },
-  { id: "guadalupe", label: "FakeGuadalupe", score: 0.966 },
-  { id: "kolkata", label: "FakeKolkata", score: 0.476 },
-];
-
 export const TABS = [
   { id: 'results', label: 'Circuit & results', render: (c) => <ResultsTab {...c} /> },
   { id: 'mitigation', label: 'Error mitigation', render: (c) => <MitigationTab {...c} /> },
@@ -31,7 +32,19 @@ export const TABS = [
   { id: 'bloch', label: 'Bloch sphere', render: () => <Placeholder title="Bloch sphere" owner="Member 3" /> },
   { id: 'statevector', label: 'State vector', render: () => <Placeholder title="State vector" owner="Member 3" /> },
   // { id: 'devices', label: 'Devices', render: () => <Placeholder title="Device comparison" owner="Member 4" /> },
-  { id: 'devices', label: 'Devices', render: () => <DeviceComparison bars={bars}/>},
+  {
+    id: 'devices',
+    label: 'Devices',
+    render: ({ devices: d }) => (
+      <DeviceComparison
+        bars={d.bars}
+        passLine={d.passLine}
+        baseline={d.baseline}
+        loading={d.loading}
+        {...(!d.hasResults && !d.loading && { subtitle: 'Pick devices on the left, then press Run to compare them.' })}
+      />
+    ),
+  },
   { id: 'about', label: 'About', render: (c) => <AboutPanel algorithm={c.algorithm} /> },
 ] as const satisfies readonly Tab[]
 

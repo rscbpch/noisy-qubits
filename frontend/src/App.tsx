@@ -9,6 +9,7 @@ import SettingsPanel from './components/settings/SettingsPanel'
 import Card from './components/ui/Card'
 import Tabs from './components/ui/Tabs'
 import { useCatalog } from './hooks/useCatalog'
+import { useDeviceRuns } from './hooks/useDeviceRuns'
 import { useTestRun } from './hooks/useTestRun'
 import { toRequest } from './lib/toRequest'
 import { INITIAL_SETTINGS, type Settings } from './settings'
@@ -20,11 +21,13 @@ export default function App() {
   const { algorithms, devices, error: loadError } = useCatalog()
   const request = toRequest(settings)
   const test = useTestRun(request)
+  const deviceRuns = useDeviceRuns(settings, test)
   const tab = TABS.find((t) => t.id === tabId) ?? TABS[0]
 
   function run() {
-    setTabId('results')
+    if (tabId !== 'devices') setTabId('results')
     test.run()
+    deviceRuns.run()
   }
 
   return (
@@ -50,6 +53,7 @@ export default function App() {
             result: test.result,
             error: test.error,
             running: test.running,
+            devices: deviceRuns,
           })}
         </Card>
       }
