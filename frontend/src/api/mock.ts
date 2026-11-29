@@ -13,11 +13,18 @@ function baselineFor(params: RunRequest['params']): number {
   }
 }
 
+const MOCK_DEVICE_NOISE: Record<string, number> = {
+  FakeGuadalupe: 1.3,
+  FakeKolkata: 2.2,
+  FakeMontreal: 3.5,
+}
+
 export async function mockRun(request: RunRequest): Promise<RunResponse> {
   await new Promise((resolve) => setTimeout(resolve, 400))
 
   const { params, slider } = request
-  const score = Math.exp(-slider / 40)
+  const noise = request.mode === 'device' ? MOCK_DEVICE_NOISE[request.device ?? ''] ?? 1 : 1
+  const score = Math.exp((-slider * noise) / 40)
   // Pass line: 50% of an ideal score of 1, or 75% for Simon's.
   const passLine = params.algorithm === 'simon' ? 0.75 : 0.5
   let verdict: Verdict = score >= passLine ? 'PASS' : 'FAIL'
