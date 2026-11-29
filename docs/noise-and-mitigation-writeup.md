@@ -69,3 +69,19 @@ ideal without noise).
   minutes. The grid needs caching and a coarse slider step.
 - QFT on FakeGuadalupe with ZNE takes minutes, because the mapping uses 14 qubits. Options: a
   different layout seed, or limiting the layout to 12 qubits. Not changed yet.
+- The plan's 60-second limit per run (Section 13.8) is too short for ZNE on deep device runs
+  (see the item above). Either raise it for ZNE runs or keep the Guadalupe mapping to 10 qubits.
+
+## Differences from the plan (for the report)
+
+- Plan Sections 4 and 13.4: "only readout error breaks Superposition". It passed at every slider,
+  including 5% readout error.
+- Plan Sections 10.4 and 13.6: "deep circuits (QPE) are expected to gain the least". QPE gained the
+  most (+19 to +58). In our build the QFT round trip is the deeper circuit, and it gained less.
+
+## Still to build (Member 5)
+
+- Error mitigation tab on the website (plan Section 11.5, `MitigationTab`): raw vs mitigated score,
+  PASS / RECOVERED / FAIL, a bar chart with the pass line, the ZNE picture and the mitigation gain.
+  It is a placeholder in `frontend/src/tabs.tsx` now.
+- A full ZNE switch (`ErrorHandlingControls`); the current one is a minimal stand-in.

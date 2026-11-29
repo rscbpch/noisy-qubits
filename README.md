@@ -11,6 +11,7 @@ This project runs quantum algorithms (built with Qiskit) on a noisy simulator, t
   - `algorithms/` – one file per algorithm
   - `noise/` – noise models and the slider
   - `mitigation/` – error handling
+  - `experiments/` – the noise table experiment (`docs/noise-table.md`)
 - `frontend/` – the website
 - `tests/`
 
