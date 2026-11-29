@@ -74,7 +74,7 @@ export default function App() {
           })}
         </Card>
       }
-      below={<CompareSection />}
+      below={<CompareSection request={request} result={test.result} />}
     />
   )
 }
