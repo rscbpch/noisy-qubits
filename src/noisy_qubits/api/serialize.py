@@ -1,0 +1,55 @@
+"""Turn the package's objects into the JSON shapes in schemas.py."""
+from __future__ import annotations
+
+from qiskit import QuantumCircuit
+
+from ..result import RunOutcome
+from .schemas import RunRequest
+
+_ANGLE_GATES = {"rx", "ry", "rz", "cp", "p", "crx", "cry", "crz"}
+
+
+def circuit_to_json(circuit: QuantumCircuit) -> dict:
+    """circuit.ops for the website's CircuitDiagram: one entry per instruction."""
+    ops = []
+    for inst in circuit.data:
+        op = inst.operation
+        entry = {"name": op.name, "qubits": [circuit.find_bit(q).index for q in inst.qubits]}
+        if op.name in _ANGLE_GATES and op.params:
+            entry["angle"] = float(op.params[0])
+        if op.name == "measure":
+            entry["clbit"] = circuit.find_bit(inst.clbits[0]).index
+        ops.append(entry)
+    return {"numQubits": circuit.num_qubits, "ops": ops}
+
+
+def params_to_kwargs(request: RunRequest) -> dict:
+    """The typed inputs as the Python names run_test() expects."""
+    p = request.params.model_dump(exclude={"algorithm"}, exclude_none=True)
+    return p  # model field names are already snake_case
+
+
+def outcome_to_json(outcome: RunOutcome) -> dict:
+    raw = outcome.raw
+    z = outcome.mitigation
+    return {
+        "circuit": circuit_to_json(raw.circuit),
+        "sliderLabel": outcome.slider_label,
+        "shots": raw.shots,
+        "counts": {k.replace(" ", ""): v for k, v in raw.counts.items()},
+        "idealScore": raw.ideal_score,
+        "score": raw.score,
+        "baseline": raw.baseline,
+        "passLine": outcome.pass_line,
+        "verdict": outcome.verdict,
+        "mitigation": None if z is None else {
+            "factors": [float(f) for f in z.factors],
+            "scores": z.scores,
+            "raw": z.raw,
+            "mitigated": z.mitigated,
+            "method": z.method,
+            "curve": [[t, v] for t, v in z.curve],
+            "reliable": z.reliable,
+        },
+        "perQubit": [{"qubit": q.qubit, "ideal": q.ideal, "noisy": q.noisy} for q in outcome.per_qubit],
+    }
