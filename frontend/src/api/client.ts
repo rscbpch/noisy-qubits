@@ -6,6 +6,16 @@ import type { AlgorithmInfo, DeviceInfo, RunRequest, RunResponse } from './types
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 
+/** Every API error has the body {"message": "..."}, written for the user. */
+async function errorMessage(response: Response): Promise<string> {
+  const body: unknown = await response.json().catch(() => null)
+  const message = (body as { message?: unknown } | null)?.message
+  // No message means something else answered, such as the proxy when the API is off.
+  return typeof message === 'string'
+    ? message
+    : `The API returned an error (${response.status}). Is it running?`
+}
+
 async function request<T>(path: string, body?: unknown): Promise<T> {
   let response: Response
   try {
@@ -18,10 +28,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   } catch {
     throw new Error('Cannot reach the API. Is it running?')
   }
-  if (!response.ok) {
-    // The error format is still an open question (docs/api-contract.md).
-    throw new Error(`The API returned an error (${response.status}).`)
-  }
+  if (!response.ok) throw new Error(await errorMessage(response))
   return (await response.json()) as T
 }
 

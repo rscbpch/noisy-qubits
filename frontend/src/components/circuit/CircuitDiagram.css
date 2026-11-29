@@ -1,0 +1,21 @@
+.circuit { display: flex; align-items: flex-start; }
+.circuit svg { display: block; }
+.circuit-labels { flex: none; }
+.circuit-labels text { fill: var(--label); font: 12px var(--font-mono); text-anchor: end; dominant-baseline: central; }
+.circuit-scroll { flex: 1; min-width: 0; overflow-x: auto; padding-bottom: 6px; }
+.circuit-wire { stroke: var(--wire); }
+.circuit-barrier { stroke: var(--wire); stroke-dasharray: 3 3; }
+.circuit-note { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+
+.gate-box rect { fill: var(--accent); }
+.gate-box text { fill: var(--on-accent); font-size: 12px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.gate-box .gate-angle { font-size: 10px; font-weight: 400; }
+.gate-link { stroke: var(--gate-link); stroke-width: 2; }
+.gate-dot { fill: var(--gate-link); }
+.gate-target { fill: var(--card); stroke: var(--gate-link); stroke-width: 2; }
+.gate-cross { stroke: var(--gate-link); stroke-width: 2.5; }
+.gate-phase .gate-link { stroke: var(--controlled); }
+.gate-phase .gate-dot, .gate-phase .gate-box rect { fill: var(--controlled); }
+.gate-meter rect { fill: var(--ideal); }
+.gate-meter path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.gate:hover { filter: brightness(1.25); }
