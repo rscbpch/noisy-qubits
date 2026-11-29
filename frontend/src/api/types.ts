@@ -1,5 +1,5 @@
-// DRAFT API data contract (Member 2 proposal). Not final until Member 1 agrees.
-// Notes and open questions: docs/api-contract.md
+// API data contract, agreed by Member 1: docs/api-contract.md.
+// The Python side is src/noisy_qubits/api/schemas.py.
 
 import type { AlgorithmId } from '../data/aboutContent'
 
@@ -16,6 +16,8 @@ export type GateName =
   | 'h' | 'x' | 'y' | 'z' | 's' | 't'
   | 'rx' | 'ry' | 'rz'
   | 'cx' | 'cz' | 'swap' | 'cp' | 'ccx'
+  /** 3 or more controls, from a typed Deutsch-Jozsa oracle. */
+  | 'mcx'
   | 'measure' | 'barrier'
 
 export interface CircuitOp {
