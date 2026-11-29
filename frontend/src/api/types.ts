@@ -97,6 +97,19 @@ export interface QubitProbability {
   noisy: number
 }
 
+export interface BlochVector {
+  x: number
+  y: number
+  z: number
+}
+
+export interface QubitBloch {
+  qubit: number
+  ideal: BlochVector
+  noisy: BlochVector
+}
+
+
 export interface RunResponse {
   circuit: Circuit
   /** Example: "Slider 40 means 2% error per gate". */
@@ -112,6 +125,7 @@ export interface RunResponse {
   mitigation: ZneData | null
   perQubit: QubitProbability[]
   // bloch and stateVector: Member 3 to define.
+  bloch?: QubitBloch[]
 }
 
 // ---------- POST /api/circuit/validate ----------

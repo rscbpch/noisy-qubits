@@ -7,6 +7,7 @@ import QasmTab, { type QasmTabState } from './components/qasm/QasmTab'
 import ResultsTab, { type ResultsTabProps } from './components/results/ResultsTab'
 import Placeholder from './components/ui/Placeholder'
 import DeviceComparison, { type Bar } from './components/devices/DeviceComparison'
+import BlochTab from './components/bloch/BlochTab'
 
 /** What a tab may use to draw itself. */
 export interface TabContext extends ResultsTabProps {
@@ -31,7 +32,7 @@ export const TABS = [
   { id: 'results', label: 'Circuit & results', render: (c) => <ResultsTab {...c} /> },
   { id: 'mitigation', label: 'Error mitigation', render: (c) => <MitigationTab {...c} /> },
   { id: 'qasm', label: 'QASM & import', render: (c) => <QasmTab {...c.qasmTab} /> },
-  { id: 'bloch', label: 'Bloch sphere', render: () => <Placeholder title="Bloch sphere" owner="Member 3" /> },
+  { id: 'bloch', label: 'Bloch sphere', render: (c) => <BlochTab result={c.result} /> },
   { id: 'statevector', label: 'State vector', render: () => <Placeholder title="State vector" owner="Member 3" /> },
   // { id: 'devices', label: 'Devices', render: () => <Placeholder title="Device comparison" owner="Member 4" /> },
   {
