@@ -3,7 +3,7 @@
 // and the offline experiment table (data/noiseTable.ts).
 import type { RunRequest, RunResponse } from '../../api/types'
 import { algorithmLabel } from '../../data/algorithms'
-import { passRange, type NoiseSetting, type TableRow } from '../../data/noiseTable'
+import { passRange, rowFor, type NoiseSetting, type TableRow } from '../../data/noiseTable'
 import { percent } from '../../lib/format'
 import { targetLabel } from '../../settings'
 import Legend from '../ui/Legend'
@@ -32,8 +32,7 @@ function noZneReason(request: RunRequest | null, result: RunResponse | null, run
 
 function tableRow(request: RunRequest): TableRow {
   const p = request.params
-  return p.algorithm === 'deutsch_jozsa' && p.oracle === 'balanced' && !p.truthTable
-    ? 'deutsch_jozsa_balanced' : p.algorithm
+  return rowFor(p.algorithm, p.algorithm === 'deutsch_jozsa' && p.oracle === 'balanced' && !p.truthTable)
 }
 
 export default function MitigationTab({ request, result, running }: Props) {

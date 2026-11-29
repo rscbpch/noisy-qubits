@@ -49,3 +49,17 @@ export const NOISE_TABLE: Record<TableRow, Partial<Record<NoiseSetting, PassRang
 export function passRange(row: TableRow, setting: NoiseSetting): PassRange | null {
   return NOISE_TABLE[row][setting] ?? null
 }
+
+/** The table row for an algorithm (Deutsch-Jozsa's balanced oracle has its own row). */
+export function rowFor(algorithm: AlgorithmId, balancedOracle: boolean): TableRow {
+  return algorithm === 'deutsch_jozsa' && balancedOracle ? 'deutsch_jozsa_balanced' : algorithm
+}
+
+/** What the experiment says will happen at this slider value. */
+export type Expectation = 'pass' | 'recover' | 'fail'
+
+export function expectation(range: PassRange, slider: number): Expectation {
+  if (slider <= range.without) return 'pass'
+  if (slider <= range.withZne) return 'recover'
+  return 'fail'
+}
