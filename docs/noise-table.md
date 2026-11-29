@@ -11,13 +11,13 @@ A ZNE result only counts if it is reliable (the lowest measured score is at leas
 | Phase-flip (uniform) | 100 -> 100 | 100 -> 100 | 100 -> 100 | 12 -> 34 (+22) | 26 -> 63 (+37) | 78 -> 100 (+22) |
 | Amplitude damping, T1 (uniform) | 100 -> 100 | 100 -> 100 | 100 -> 100 | 18 -> 46 (+28) | 33 -> 77 (+44) | 100 -> 100 |
 | Readout error (uniform) | 100 -> 100 | 100 -> 100 | 100 -> 100 | 100 -> 100 | 100 -> 100 | 100 -> 100 |
-| FakeGuadalupe | not run | 100 -> 100 | 100 -> 100 | 6 -> 16 (+10) | 12 -> 31 (+19) | 100 -> 100 |
-| FakeKolkata | not run | 100 -> 100 | 100 -> 100 | 8 -> 22 (+14) | 17 -> 49 (+32) | 100 -> 100 |
-| FakeMontreal | not run | 100 -> 100 | 100 -> 100 | 9 -> 23 (+14) | 17 -> 49 (+32) | 100 -> 100 |
+| FakeGuadalupe | not run | 100 -> 100 | 100 -> 100 | 10 -> 27 (+17) | 18 -> 52 (+34) | 100 -> 100 |
+| FakeKolkata | not run | 100 -> 100 | 100 -> 100 | 12 -> 34 (+22) | 29 -> 84 (+55) | 100 -> 100 |
+| FakeMontreal | not run | 100 -> 100 | 100 -> 100 | 15 -> 36 (+21) | 26 -> 76 (+50) | 100 -> 100 |
 
 100 means it passed at every slider value tested. Raw data: `docs/noise_table.csv`.
 Regenerate: `uv run python -m noisy_qubits.experiments.noise_table --out results`
-(about 40 minutes; QFT on FakeGuadalupe alone takes about 24, see the notes).
+(about 15 minutes).
 
 ## Circuits used
 
@@ -39,14 +39,16 @@ All built with the algorithm module's own `build()` and `score()`
 - **DJ balanced cannot fail by design of its score.** The answer "balanced" means "not all zeros",
   and noise makes all-zeros less likely, so noise pushes the score up. The constant oracle is the
   fair test.
-- **QPE gains the most from ZNE** (+19 to +58). It is about half as deep as the QFT round trip, so
+- **QPE gains the most from ZNE** (+34 to +58). It is about half as deep as the QFT round trip, so
   the x3 run still has enough correct shots for a trusted fit.
-- **Device QFT got worse than the first table** (6 to 9 raw instead of 7 to 11). The team's QFT
-  keeps a barrier between QFT and inverse QFT, so the mapper can no longer cancel gates across it.
-  The new numbers are the honest ones.
-- **FakeGuadalupe spreads the QFT over 14 qubits** when mapping it (every other case uses 10).
-  Above 12 active qubits `run_counts` leaves the fast density-matrix method, so that row is about
-  15x slower. The website will hit the same cost.
+- **With ZNE, QPE passes on the real Kolkata and Montreal chips** (slider 50 is the real device;
+  it passes up to 84 and 76). On Guadalupe it passes only just (52, within shot noise). Without ZNE it fails on all three. The QFT round trip fails on every
+  real chip, even with ZNE (36 at best).
+- **Device rows use Qiskit optimisation level 3** (best of 5 seeds). The first run used level 1
+  with one seed: it spread the QFT on FakeGuadalupe over 14 qubits (24 minutes for one row) and
+  used about 40% more CX gates on QFT and QPE, so the devices looked worse than they are
+  (QFT 6 to 9 raw, QPE 12 to 17). The team's QFT keeps a barrier between QFT and inverse QFT, so
+  no gates are cancelled across it at any level.
 - Uniform mode runs the circuit as written, so a controlled-phase or swap counts as one
   two-qubit gate. Device mode transpiles first and pays for the real gate count.
 - The search assumes pass at low noise and fail at high noise (plan, Section 13).

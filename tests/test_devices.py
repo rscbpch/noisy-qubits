@@ -3,7 +3,7 @@ from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
 
 from noisy_qubits.noise import DEVICES, build_noise_model, check_fits, run_counts
-from noisy_qubits.noise.devices import get_backend
+from noisy_qubits.noise.devices import get_backend, transpile_for_device
 
 
 def _ladder(n=4, cx=30):
@@ -50,3 +50,15 @@ def test_more_slider_means_worse_result_on_a_device():
     key = "0001"  # X on qubit 0, 30 CX = identity
     assert low.get(key, 0) > high.get(key, 0)
     assert low.get(key, 0) / 2048 > 0.7
+
+
+def test_mapping_stays_on_the_fast_simulator_and_is_repeatable():
+    # QFT on Guadalupe used to spread over 14 qubits (one seed), which is ~15x slower.
+    from noisy_qubits.algorithms import qft
+    from noisy_qubits.noise.devices import DM_MAX_QUBITS, active_qubits
+
+    circ = qft.build(10, "0110010110")
+    a = transpile_for_device(circ, "FakeGuadalupe")
+    b = transpile_for_device(circ, "FakeGuadalupe")
+    assert active_qubits(a) <= DM_MAX_QUBITS
+    assert a == b

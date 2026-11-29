@@ -6,10 +6,10 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 import numpy as np
-from qiskit import QuantumCircuit, transpile
+from qiskit import QuantumCircuit
 from qiskit.circuit import Gate
 
-from ..noise.devices import TRANSPILE_SEED, get_backend, run_counts
+from ..noise.devices import run_counts, transpile_for_device
 
 METHODS = ("exponential", "linear", "richardson")
 _NOT_FOLDABLE = {"measure", "reset", "barrier", "delay"}
@@ -101,8 +101,7 @@ def zne(
         raise ValueError("Factors need at least two different values and must start at 1.")
     skip = ()
     if device is not None:  # transpile once, then fold, so the folds carry noise
-        circuit = transpile(circuit, backend=get_backend(device), optimization_level=1,
-                            seed_transpiler=TRANSPILE_SEED)
+        circuit = transpile_for_device(circuit, device)  # same mapping as the raw run
         skip = ("rz",)       # rz is virtual on IBM hardware: no noise, only cost
     basis = set(noise_model.basis_gates) if noise_model is not None else None
 

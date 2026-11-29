@@ -33,11 +33,11 @@ export const NOISE_TABLE: Record<TableRow, Partial<Record<NoiseSetting, PassRang
   },
   qft: {
     depolarizing: r(18, 51), bit_flip: r(9, 25), phase_flip: r(12, 34), amplitude_damping: r(18, 46),
-    FakeGuadalupe: r(6, 16), FakeKolkata: r(8, 22), FakeMontreal: r(9, 23),
+    FakeGuadalupe: r(10, 27), FakeKolkata: r(12, 34), FakeMontreal: r(15, 36),
   },
   qpe: {
     depolarizing: r(37, 95), bit_flip: r(19, 55), phase_flip: r(26, 63), amplitude_damping: r(33, 77),
-    FakeGuadalupe: r(12, 31), FakeKolkata: r(17, 49), FakeMontreal: r(17, 49),
+    FakeGuadalupe: r(18, 52), FakeKolkata: r(29, 84), FakeMontreal: r(26, 76),
   },
   simon: {
     depolarizing: ALWAYS, bit_flip: ALWAYS, phase_flip: r(78, 100), amplitude_damping: ALWAYS,
