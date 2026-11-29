@@ -1,7 +1,6 @@
 import pytest
 
-from noisy_qubits import run_test
-from noisy_qubits import testflow
+from noisy_qubits import run_test, testflow
 from noisy_qubits.algorithms.deutsch_jozsa import InputError
 from noisy_qubits.mitigation import ZNEResult
 
