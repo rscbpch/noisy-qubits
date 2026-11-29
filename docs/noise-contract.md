@@ -13,7 +13,7 @@ nm = build_noise_model(
     slider=40,                 # whole number 1..100
     noise_type="depolarizing", # "depolarizing" | "bit_flip" | "phase_flip"
                                # | "amplitude_damping" | "readout"
-    readout=0.0,               # extra readout error, 0..1 (uniform mode only)
+    readout=0.0,               # extra readout error, 0..0.5 (uniform mode only)
     device=None,               # e.g. "FakeKolkata" (device mode only)
 )  # -> qiskit_aer.noise.NoiseModel
 ```
@@ -23,6 +23,12 @@ nm = build_noise_model(
 - `slider_label(mode, slider)` returns the text shown next to the slider,
   e.g. "Slider 40 means 2% error per gate".
 - Invalid input raises `ValueError` with a readable message (plan, Section 13).
+- **Readout checkbox:** when the user ticks "Add readout error", pass
+  `readout=DEFAULT_READOUT` (2%, from `noisy_qubits.noise`). It does not move
+  with the slider, so the slider keeps meaning gate error only.
+- **Readout error is asymmetric**, as on the fake devices: a 1 is misread as 0
+  twice as often as a 0 is misread as 1. `readout` is the average, so 2% means
+  1.33% (0 read as 1) and 2.67% (1 read as 0). `readout_flips(r)` gives both.
 
 ## 2. What every algorithm module must provide
 
@@ -82,6 +88,7 @@ counts = run_counts(circuit, shots=1024, noise_model=nm, device=None, seed=None)
 
 Every algorithm's `run()` should simulate through this function, not through
 its own `AerSimulator`. It transpiles to the device when `device` is given
-(fixed seed, so the mapping is repeatable) and picks the fast simulator
-method. In device mode the same `device` name must be passed to
+(Qiskit optimisation level 3, best of 5 fixed seeds, so the mapping is
+repeatable and stays on 10 qubits) and picks the fast simulator method.
+`zne` uses the same mapping. In device mode the same `device` name must be passed to
 `build_noise_model`, `run_counts` and `zne`.

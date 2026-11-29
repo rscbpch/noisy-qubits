@@ -3,6 +3,8 @@
 import type { NoiseMode } from '../api/types'
 
 const MAX_TWO_QUBIT_ERROR_PERCENT = 5
+/** What "Add readout error" adds. Mirrors DEFAULT_READOUT in src/noisy_qubits/noise/uniform.py. */
+export const DEFAULT_READOUT_PERCENT = 2
 const DEVICE_REAL_SLIDER = 50
 
 export function sliderLabel(mode: NoiseMode, slider: number): string {

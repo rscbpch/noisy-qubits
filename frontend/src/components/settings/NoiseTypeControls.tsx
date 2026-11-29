@@ -1,4 +1,5 @@
 import type { NoiseType } from '../../api/types'
+import { DEFAULT_READOUT_PERCENT } from '../../lib/sliderLabel'
 import CheckField from '../ui/CheckField'
 import Field from '../ui/Field'
 import type { ControlProps } from './types'
@@ -28,7 +29,7 @@ export default function NoiseTypeControls({ settings, onChange }: ControlProps) 
           ))}
         </select>
       </Field>
-      <CheckField label="Add readout error" checked={settings.readoutError}
+      <CheckField label={`Add readout error (${DEFAULT_READOUT_PERCENT}%)`} checked={settings.readoutError}
         onChange={(readoutError) => onChange({ readoutError })} />
     </>
   )

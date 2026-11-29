@@ -64,7 +64,7 @@ export interface RunRequest {
   /** Required when mode is 'device'. One device per request. */
   device?: DeviceId
   noiseType: NoiseType
-  /** Uniform mode only: also add readout error. The amount is not decided yet. */
+  /** Uniform mode only: also add readout error (a fixed 2%, see docs/noise-contract.md). */
   readoutError: boolean
   /** Whole number from 1 to 100. */
   slider: number

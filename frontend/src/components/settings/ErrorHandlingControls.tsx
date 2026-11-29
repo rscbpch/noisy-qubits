@@ -1,17 +1,57 @@
-// Minimal ZNE switch so the shell is complete. Member 5 owns this component.
+// ZNE switch with a prediction from our experiment. Owner: Member 5.
+import { DEFAULT_READOUT_PERCENT } from '../../lib/sliderLabel'
+import { expectation, passRange, rowFor, type Expectation } from '../../data/noiseTable'
+import { targetLabel, type TargetId } from '../../settings'
 import CheckField from '../ui/CheckField'
 import type { ControlProps } from './types'
+import './ErrorHandlingControls.css'
+
+const SAYS: Record<Expectation, string> = {
+  pass: 'should pass without ZNE',
+  recover: 'should fail, and ZNE should recover it',
+  fail: 'too noisy, even for ZNE',
+}
 
 export default function ErrorHandlingControls({ settings, onChange }: ControlProps) {
+  const row = rowFor(settings.algorithm, settings.djOracle === 'balanced')
+  const setting = (target: TargetId) => (target === 'uniform' ? settings.noiseType : target)
+  const predictions = settings.targets.map((target) => {
+    const range = passRange(row, setting(target))
+    return { target, outcome: range ? expectation(range, settings.slider) : null }
+  })
+
   return (
     <>
       <h2 className="settings-title settings-title-split">Error handling</h2>
       <CheckField label="Zero-noise extrapolation (ZNE)" checked={settings.zne}
         onChange={(zne) => onChange({ zne })} />
       <span className="hint">
-        Leave it off for the first run. If the test fails, turn it on and run again at the same
-        noise. Costs about 3 times the runs.
+        Leave it off for the first run. It only runs when the raw test fails: the circuit is run
+        again at noise x1, x2 and x3, and an exponential curve is read at noise 0. About 3 times
+        the run time.
       </span>
+
+      <div className="zne-forecast" aria-live="polite">
+        <b>At slider {settings.slider}, our experiment says:</b>
+        <ul>
+          {predictions.map(({ target, outcome }) => (
+            <li key={target}>
+              <i className={`zne-dot zne-dot-${outcome ?? 'none'}`} />
+              {targetLabel(target)}: {outcome ? SAYS[outcome] : 'not measured'}
+            </li>
+          ))}
+        </ul>
+        {settings.nQubits !== 10 && (
+          <span className="hint">Measured at 10 qubits. Fewer qubits usually survive more noise.</span>
+        )}
+      </div>
+
+      {settings.readoutError && settings.targets.includes('uniform') && (
+        <span className="hint zne-warn">
+          ZNE cannot remove the {DEFAULT_READOUT_PERCENT}% readout error: it happens at the
+          measurement, after all the gates.
+        </span>
+      )}
     </>
   )
 }

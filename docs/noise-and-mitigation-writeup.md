@@ -21,15 +21,16 @@ ideal without noise).
 
 ## Results (see docs/noise-table.md)
 
-1. **ZNE helps with gate noise.** It raised the highest passing slider by 10 to 33 points on the
-   10-qubit QFT round trip and by 19 to 58 on QPE, for depolarizing, bit-flip, phase-flip, T1
+1. **ZNE helps with gate noise.** It raised the highest passing slider by 16 to 33 points on the
+   10-qubit QFT round trip and by 34 to 58 on QPE, for depolarizing, bit-flip, phase-flip, T1
    and all three devices. QPE gains the most because it is about half as deep.
 2. **ZNE cannot fix readout error.** The score is the same at every noise factor.
 3. **Phase-flip breaks QFT** even though it is invisible on basis states, because QFT relies
    on interference.
-4. **A real device is too noisy for deep 10-qubit circuits.** Slider 50 is the real device.
-   The QFT passes only up to 6 to 9 raw and 16 to 23 with ZNE; QPE up to 12 to 17 raw and
-   31 to 49 with ZNE.
+4. **ZNE makes QPE work on real devices; QFT stays out of reach.** Slider 50 is the real device.
+   Without ZNE, nothing deep passes: QFT up to 10 to 15, QPE up to 18 to 29. With ZNE, QPE passes
+   on Kolkata (up to 84) and Montreal (76), and only just on Guadalupe (52, within shot noise);
+   QFT reaches only 27 to 36.
 5. **Shallow circuits pass everywhere.** Superposition, Deutsch-Jozsa and Simon's (20 to 40
    gates) pass at every slider, even on the fake devices. The only failure is Simon's under
    phase-flip (slider 78), which ZNE recovers. The plan's claim that readout error breaks
@@ -46,6 +47,17 @@ ideal without noise).
   76), but at that point the fit rested on a raw score of 6% and one correct shot out of 1024
   at x3. A result now counts only if the lowest measured score is at least 10 shots' worth.
   The honest figure is +33.
+- **Readout error: 2%, asymmetric 2:1.** The checkbox adds a fixed 2%, close to the median of the
+  three fake devices (1.0% to 1.6%, mean up to 2.5%). On those devices a 1 is misread as 0 about
+  twice as often as the reverse (a |1> can decay during the measurement), so ours does the same
+  with the same average. Answers with many 1s suffer a little more. The readout row of the
+  table did not change: every algorithm still passes at 5%.
+- **Device mapping: Qiskit optimisation level 3, best of 5 seeds.** The first version used level 1
+  with one seed. On FakeGuadalupe that spread the QFT over 14 qubits (one table row took 24
+  minutes, and a single ZNE run took minutes). Level 3 keeps every circuit on 10 qubits and needs
+  about 40% fewer CX gates on QFT and QPE (QFT: about 290 instead of about 490). It is also closer
+  to what people use on real hardware (Qiskit's default is level 2). Barriers are kept, so gates
+  are never cancelled across them. The device rows of the table were rerun with it.
 - **Folding.** Only gates whose inverse exists in the noise model are folded, and rz is skipped
   in device mode (it is virtual on IBM hardware).
 
@@ -55,8 +67,6 @@ ideal without noise).
 - Results are statistical: about 3 points of shot noise at 1024 shots.
 - The highest-passing search assumes pass at low noise and fail at high noise.
 - Uniform mode counts each gate once; device mode counts transpiled gates.
-- Device mode can map a circuit onto more qubits than it uses (the QFT on FakeGuadalupe uses 14).
-  Above 12 active qubits the simulator is about 15x slower.
 
 ## Open items for the team
 
@@ -67,10 +77,8 @@ ideal without noise).
 - The test flow must report FAIL, not RECOVERED, when `ZNEResult.reliable` is False.
 - A mitigated deep circuit takes about 12 s, and one compare-grid cell with ZNE takes 1.5 to 2.5
   minutes. The grid needs caching and a coarse slider step.
-- QFT on FakeGuadalupe with ZNE takes minutes, because the mapping uses 14 qubits. Options: a
-  different layout seed, or limiting the layout to 12 qubits. Not changed yet.
-- The plan's 60-second limit per run (Section 13.8) is too short for ZNE on deep device runs
-  (see the item above). Either raise it for ZNE runs or keep the Guadalupe mapping to 10 qubits.
+- With the level-3 mapping, one ZNE run on a fake device takes about 5 s for the QFT round trip,
+  well inside the plan's 60-second limit (Section 13.8).
 
 ## Differences from the plan (for the report)
 
