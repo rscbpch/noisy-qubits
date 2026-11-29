@@ -22,7 +22,7 @@ export default function ResultsTab({ request, result, error, running }: ResultsT
       <ScoreTiles result={result} />
       <QubitGraphSection result={result} />
       <OutcomesSection result={result} />
-      <CircuitBox />
+      <CircuitBox circuit={result?.circuit ?? null} running={running} />
     </>
   )
 }

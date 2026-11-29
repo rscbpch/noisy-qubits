@@ -22,6 +22,8 @@
   --ideal: #9ca8ba;
   --noisy: var(--accent);
   --controlled: #6b4fa0;
+  --wire: #9aa6b4;
+  --gate-link: #1e293b;
   --on-accent: #fff;
 
   --radius: 10px;
