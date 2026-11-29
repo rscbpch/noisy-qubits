@@ -9,25 +9,33 @@
 | Fake devices | `noise/devices.py` | Noise built from the calibration data of FakeGuadalupe, FakeKolkata and FakeMontreal (gate errors, T1/T2, readout per qubit), scaled by the slider. Circuits are mapped to the device with a fixed seed. |
 | Runner | `noise.run_counts` | Simulates a circuit with or without a device. Uses the density-matrix method, about 3x faster than the default for deep 10-qubit circuits. |
 | ZNE | `mitigation/zne.py` | Gate folding at noise x1, x2, x3, an exponential fit, and the value at zero noise. Reports whether the fit is reliable. |
-| Experiments | `experiments/` | Finds the highest passing slider with and without ZNE and writes the table. |
+| Experiments | `experiments/` | Finds the highest passing slider with and without ZNE and writes the table. Uses each algorithm module's own `build()` and `score()`. |
+| Notebook | `notebooks/04_noise.ipynb` | Slider, the five noise types, fake devices, ZNE with its picture and the reliability guard. |
 | About tab | `frontend/src/components/AboutTab.tsx` | Explains the selected algorithm and the noise types. Text lives in `data/aboutContent.ts`. |
 | Contract | `docs/noise-contract.md` | The function signatures the team codes against. |
 
-39 tests cover the slider, each noise type (for example, a phase flip cannot change a plain
+45 tests cover the slider, each noise type (for example, a phase flip cannot change a plain
 0/1 result but breaks interference), device noise (slider 50 gives the real readout error,
-slider 100 gives double), and ZNE (folding never changes what a circuit computes).
+slider 100 gives double), ZNE (folding never changes what a circuit computes), and the experiment circuits (each scores near
+ideal without noise).
 
 ## Results (see docs/noise-table.md)
 
-1. **ZNE helps with gate noise.** On the 10-qubit QFT round trip it raised the highest passing
-   slider by 13 to 33 points for depolarizing, bit-flip, phase-flip, T1 and all three devices.
+1. **ZNE helps with gate noise.** It raised the highest passing slider by 10 to 33 points on the
+   10-qubit QFT round trip and by 19 to 58 on QPE, for depolarizing, bit-flip, phase-flip, T1
+   and all three devices. QPE gains the most because it is about half as deep.
 2. **ZNE cannot fix readout error.** The score is the same at every noise factor.
 3. **Phase-flip breaks QFT** even though it is invisible on basis states, because QFT relies
    on interference.
-4. **A real device is too noisy for a 10-qubit QFT round trip.** Slider 50 is the real
-   device, and the QFT passes only up to about 11 raw and 25 to 27 with ZNE.
-5. **Superposition passes at every slider value in every noise type.** It is a control case,
-   but the plan's claim that readout error breaks it did not hold at our scale.
+4. **A real device is too noisy for deep 10-qubit circuits.** Slider 50 is the real device.
+   The QFT passes only up to 6 to 9 raw and 16 to 23 with ZNE; QPE up to 12 to 17 raw and
+   31 to 49 with ZNE.
+5. **Shallow circuits pass everywhere.** Superposition, Deutsch-Jozsa and Simon's (20 to 40
+   gates) pass at every slider, even on the fake devices. The only failure is Simon's under
+   phase-flip (slider 78), which ZNE recovers. The plan's claim that readout error breaks
+   Superposition did not hold at our scale.
+6. **Deutsch-Jozsa with a balanced oracle cannot fail.** "Balanced" means "not all zeros", and
+   noise makes all-zeros rarer, so noise raises the score. The constant oracle is the fair test.
 
 ## Choices and why
 
@@ -47,13 +55,33 @@ slider 100 gives double), and ZNE (folding never changes what a circuit computes
 - Results are statistical: about 3 points of shot noise at 1024 shots.
 - The highest-passing search assumes pass at low noise and fail at high noise.
 - Uniform mode counts each gate once; device mode counts transpiled gates.
-- Only Superposition and the QFT round trip are measured so far.
+- Device mode can map a circuit onto more qubits than it uses (the QFT on FakeGuadalupe uses 14).
+  Above 12 active qubits the simulator is about 15x slower.
 
 ## Open items for the team
 
-- Every algorithm needs a separate `score(counts, ...)` so ZNE can re-score. The Superposition
-  score should use per-qubit bias (about 0.97 ideal at 1024 shots); the current score is about 0.64.
+- Superposition and Deutsch-Jozsa still simulate with their own `AerSimulator` and have no
+  `score(counts, ...)`, so ZNE and device mode cannot use their `run()`. The experiment table
+  works around this (`benchmarks.py`). The Superposition score should use per-qubit bias (about
+  0.97 ideal at 1024 shots); the current one is about 0.64. QFT, QPE and Simon's follow the contract.
 - The test flow must report FAIL, not RECOVERED, when `ZNEResult.reliable` is False.
 - A mitigated deep circuit takes about 12 s, and one compare-grid cell with ZNE takes 1.5 to 2.5
   minutes. The grid needs caching and a coarse slider step.
-- Fill the Deutsch-Jozsa, QPE and Simon's rows once those algorithms exist.
+- QFT on FakeGuadalupe with ZNE takes minutes, because the mapping uses 14 qubits. Options: a
+  different layout seed, or limiting the layout to 12 qubits. Not changed yet.
+- The plan's 60-second limit per run (Section 13.8) is too short for ZNE on deep device runs
+  (see the item above). Either raise it for ZNE runs or keep the Guadalupe mapping to 10 qubits.
+
+## Differences from the plan (for the report)
+
+- Plan Sections 4 and 13.4: "only readout error breaks Superposition". It passed at every slider,
+  including 5% readout error.
+- Plan Sections 10.4 and 13.6: "deep circuits (QPE) are expected to gain the least". QPE gained the
+  most (+19 to +58). In our build the QFT round trip is the deeper circuit, and it gained less.
+
+## Still to build (Member 5)
+
+- Error mitigation tab on the website (plan Section 11.5, `MitigationTab`): raw vs mitigated score,
+  PASS / RECOVERED / FAIL, a bar chart with the pass line, the ZNE picture and the mitigation gain.
+  It is a placeholder in `frontend/src/tabs.tsx` now.
+- A full ZNE switch (`ErrorHandlingControls`); the current one is a minimal stand-in.
