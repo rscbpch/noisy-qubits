@@ -1,0 +1,26 @@
+.mit-banner { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--hover); border-radius: 8px; }
+.mit-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.mit-warning { margin: 12px 0 0; padding: 10px 12px; color: var(--fail); background: var(--fail-bg); border-radius: 8px; font-size: 13px; }
+
+.zne-chart { display: block; width: 100%; max-width: 620px; height: auto; }
+.zne-tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.zne-axis { fill: var(--muted); font-size: 12px; }
+
+.bars { display: grid; gap: 8px; max-width: 620px; }
+.bars-row { display: grid; grid-template-columns: 150px 1fr 56px; align-items: center; gap: 10px; }
+.bars-label { color: var(--label); font-size: 13px; }
+.bars-track { position: relative; height: 18px; background: var(--hover); border-radius: 4px; }
+.bars-fill { height: 100%; border-radius: 4px; }
+.bars-pass, .bars-baseline { position: absolute; top: -3px; bottom: -3px; width: 0; }
+.bars-pass { border-left: 2px dashed var(--ink); }
+.bars-baseline { border-left: 2px dotted var(--ideal); }
+.bars-value { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .bars-row { grid-template-columns: 1fr 48px; } .bars-label { grid-column: 1 / -1; } }
+
+.gain { max-width: 620px; }
+.gain-track { position: relative; height: 18px; overflow: visible; background: var(--fail-bg); border-radius: 4px; }
+.gain-zne, .gain-raw { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 4px; }
+.gain-zne { background: var(--recovered); opacity: .55; }
+.gain-raw { background: var(--pass); }
+.gain-you { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px solid var(--ink); }
+.gain-scale { display: flex; justify-content: space-between; margin-top: 2px; color: var(--muted); font-size: 11px; }

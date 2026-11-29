@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 import type { AlgorithmId } from './api/types'
 import AboutPanel from './components/about/AboutPanel'
+import MitigationTab from './components/mitigation/MitigationTab'
 import ResultsTab, { type ResultsTabProps } from './components/results/ResultsTab'
 import Placeholder from './components/ui/Placeholder'
 import DeviceComparison from './components/devices/DeviceComparison'
@@ -25,7 +26,7 @@ const bars = [
 
 export const TABS = [
   { id: 'results', label: 'Circuit & results', render: (c) => <ResultsTab {...c} /> },
-  { id: 'mitigation', label: 'Error mitigation', render: () => <Placeholder title="Error mitigation (ZNE)" owner="Member 5" /> },
+  { id: 'mitigation', label: 'Error mitigation', render: (c) => <MitigationTab {...c} /> },
   { id: 'qasm', label: 'QASM & import', render: () => <Placeholder title="QASM export, gate box and import" owner="Member 2, later step" /> },
   { id: 'bloch', label: 'Bloch sphere', render: () => <Placeholder title="Bloch sphere" owner="Member 3" /> },
   { id: 'statevector', label: 'State vector', render: () => <Placeholder title="State vector" owner="Member 3" /> },
