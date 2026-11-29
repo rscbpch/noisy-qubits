@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from qiskit import QuantumCircuit
 
+from ..circuit_run import CircuitRun
+from ..mitigation import ZNEResult
 from ..result import RunOutcome
 from .schemas import RunRequest
 
@@ -29,9 +31,46 @@ def params_to_kwargs(request: RunRequest) -> dict:
     return p  # model field names are already snake_case
 
 
+def mitigation_to_json(z: ZNEResult | None) -> dict | None:
+    if z is None:
+        return None
+    return {
+        "factors": [float(f) for f in z.factors],
+        "scores": z.scores,
+        "raw": z.raw,
+        "mitigated": z.mitigated,
+        "method": z.method,
+        "curve": [[t, v] for t, v in z.curve],
+        "reliable": z.reliable,
+    }
+
+
+def circuit_run_to_json(circuit: QuantumCircuit, run: CircuitRun) -> dict:
+    """circuit is the one the user typed, so the diagram has no added gates."""
+    s = run.scoring
+    return {
+        "ok": True,
+        "circuit": circuit_to_json(circuit),
+        "sliderLabel": run.slider_label,
+        "shots": run.shots,
+        "addedMeasurements": run.added_measurements,
+        "idealProbabilities": run.ideal_probabilities,
+        "counts": run.counts,
+        "fidelity": run.fidelity,
+        "noiselessFidelity": run.noiseless_fidelity,
+        "scoring": None if s is None else {
+            "expected": s.expected,
+            "idealScore": s.ideal_score,
+            "score": s.score,
+            "passLine": s.pass_line,
+            "verdict": s.verdict,
+            "mitigation": mitigation_to_json(s.mitigation),
+        },
+    }
+
+
 def outcome_to_json(outcome: RunOutcome) -> dict:
     raw = outcome.raw
-    z = outcome.mitigation
     return {
         "circuit": circuit_to_json(raw.circuit),
         "sliderLabel": outcome.slider_label,
@@ -42,14 +81,6 @@ def outcome_to_json(outcome: RunOutcome) -> dict:
         "baseline": raw.baseline,
         "passLine": outcome.pass_line,
         "verdict": outcome.verdict,
-        "mitigation": None if z is None else {
-            "factors": [float(f) for f in z.factors],
-            "scores": z.scores,
-            "raw": z.raw,
-            "mitigated": z.mitigated,
-            "method": z.method,
-            "curve": [[t, v] for t, v in z.curve],
-            "reliable": z.reliable,
-        },
+        "mitigation": mitigation_to_json(outcome.mitigation),
         "perQubit": [{"qubit": q.qubit, "ideal": q.ideal, "noisy": q.noisy} for q in outcome.per_qubit],
     }

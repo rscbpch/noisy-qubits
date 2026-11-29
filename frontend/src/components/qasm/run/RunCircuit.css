@@ -1,0 +1,15 @@
+.run-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; background: var(--bg); border-radius: 8px; }
+.distribution { overflow-x: auto; margin-top: 10px; }
+.distribution table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.distribution th, .distribution td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.distribution th { color: var(--muted); font-size: 12px; }
+.distribution-bits { font-family: var(--font-mono); white-space: nowrap; }
+.distribution-bits b { font-family: var(--font); font-size: 11px; }
+.share { display: flex; align-items: center; gap: 6px; }
+.share-track { flex: 1; min-width: 30px; height: 10px; background: var(--hover); border-radius: 2px; }
+.share-track i { display: block; height: 100%; border-radius: 2px; }
+.share span { min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+/* The tiles stretch to fill each row, so there is never an empty box. */
+.run-results .stats { display: flex; flex-wrap: wrap; }
+.run-results .stat { flex: 1 1 140px; }
+.run-warning { margin: 10px 0 0; padding: 8px 12px; color: var(--recovered); background: var(--recovered-bg); border-radius: var(--radius-small); font-size: 12.5px; }
