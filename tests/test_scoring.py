@@ -1,7 +1,11 @@
 import pytest
 
 from noisy_qubits import pass_fraction, pass_line, passes, score_function
-from noisy_qubits.algorithms import REGISTRY, deutsch_jozsa, qft, qpe, simon, superposition
+from noisy_qubits.algorithms import (
+    REGISTRY,
+    deutsch_jozsa,
+    superposition,
+)
 from noisy_qubits.result import AlgorithmResult
 from noisy_qubits.scoring import bit_probabilities, per_qubit, reaches
 

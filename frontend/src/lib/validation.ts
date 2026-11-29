@@ -16,6 +16,9 @@ const pass = (params: AlgorithmParams): Checked => ({ ok: true, params })
 const isBits = (text: string) => /^[01]+$/.test(text)
 const isWhole = (text: string) => /^\d+$/.test(text)
 
+/** The balanced oracle's mask: a fixed value from 1 to 2^(nQubits - 1) - 1. */
+export const djMask = (seed: number, nQubits: number) => 1 + (seed % (2 ** (nQubits - 1) - 1))
+
 export function checkParams(s: Settings): Checked {
   const { algorithm, nQubits } = s
   switch (algorithm) {
@@ -37,6 +40,9 @@ export function checkParams(s: Settings): Checked {
     }
 
     case 'deutsch_jozsa': {
+      if (s.djOracle === 'balanced') {
+        return pass({ algorithm, nQubits, oracle: 'balanced', mask: djMask(s.djMaskSeed, nQubits) })
+      }
       if (s.djOracle !== 'typed') return pass({ algorithm, nQubits, oracle: s.djOracle })
       const length = 2 ** (nQubits - 1)
       const table = s.djTruthTable

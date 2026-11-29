@@ -81,6 +81,9 @@ def test_export_notes_the_random_oracle():
     assert "chosen at random" in export(oracle="balanced")
     assert "chosen at random" not in export(oracle="constant-1")
     assert "chosen at random" not in export(oracle="balanced", truthTable="01101001")
+    fixed = export(oracle="balanced", mask=5)
+    assert "chosen at random" not in fixed and "mask = 5" in fixed
+    assert fixed == export(oracle="balanced", mask=5)          # same mask, same QASM
 
 
 def test_export_with_bad_input_is_422():

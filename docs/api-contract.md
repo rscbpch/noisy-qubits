@@ -26,19 +26,28 @@ converts from Python's snake_case.
 
 ## `POST /api/run`
 
-Request: `{params, mode, device?, noiseType, readoutError, slider, shots, zne}`
+Request: `{params, mode, device?, noiseType, readoutError, slider, shots, zne, seed?}`
 
 - `params` has an `algorithm` field plus that algorithm's typed inputs:
-  `superposition {nQubits}`, `deutsch_jozsa {nQubits, oracle, truthTable?}`,
+  `superposition {nQubits}`, `deutsch_jozsa {nQubits, oracle, truthTable?, mask?}`,
   `qft {nQubits, inputState}`, `qpe {nQubits, phaseK}`, `simon {secret}`.
 - `mode` is `uniform` or `device`. `device` is required when mode is `device`.
 - `noiseType` and `readoutError` apply to uniform mode only; device mode
   ignores them.
 - `slider` is a whole number from 1 to 100. `shots` is from 100 to 8192.
 - `zne`: allow zero-noise extrapolation when the raw test fails.
+- `mask` (Deutsch-Jozsa, balanced oracle only): the oracle f(x) = mask · x
+  (mod 2), a whole number from 1 to 2^(nQubits-1) - 1. Without it the API picks
+  a random one on **every** request. To run the same circuit in the Devices tab,
+  the QASM export and the compare grid (Sections 6.2, 9.3, 13.3), send the same
+  mask each time. The website picks one mask per session (`djMaskSeed` in
+  `settings.ts`) and always sends it.
+- `seed` (optional, whole number >= 0): fixes the simulator's random numbers,
+  so the same request gives the same counts. It also picks the balanced oracle
+  when no `mask` is given.
 
 Response: `{circuit, sliderLabel, shots, counts, idealScore, score, baseline,
-passLine, verdict, mitigation, perQubit}`
+passLine, verdict, mitigation, perQubit, oracle}`
 
 - `score` is always the raw score. The mitigated score is `mitigation.mitigated`.
 - `passLine` is the pass fraction times `idealScore`.
@@ -46,6 +55,10 @@ passLine, verdict, mitigation, perQubit}`
 - `perQubit[i]` is the chance that measured bit `i` reads 1, ideal vs noisy.
   Only measured bits count, so Deutsch-Jozsa, QPE and Simon's have fewer
   entries than qubits.
+- `oracle` is `{expected, kind, mask?}` for Deutsch-Jozsa and `null` for the
+  other algorithms. `kind` is `constant-0`, `constant-1`, `balanced` or
+  `typed`; `mask` is present for `balanced`. Send `mask` back to repeat the
+  same oracle.
 
 ### Verdict (test flow, project description Section 9.2)
 

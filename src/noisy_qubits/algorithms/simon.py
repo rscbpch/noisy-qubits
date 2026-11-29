@@ -1,8 +1,9 @@
 from __future__ import annotations
-from math import pi
+
 from typing import Optional
-from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister
-from qiskit.quantum_info import Statevector, state_fidelity
+
+from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
+from qiskit.quantum_info import Statevector
 
 from ..noise import run_counts
 from ..result import AlgorithmResult

@@ -19,6 +19,11 @@ export interface Settings {
   qpeK: string
   djOracle: OracleChoice
   djTruthTable: string
+  /**
+   * Picks the balanced oracle (see djMask() in lib/validation.ts). Chosen once,
+   * so every run, device, QASM export and compare cell uses the same oracle.
+   */
+  djMaskSeed: number
   simonSecret: string
   /** At least one. The first one is shown in the main result. */
   targets: TargetId[]
@@ -51,6 +56,7 @@ export const INITIAL_SETTINGS: Settings = {
   ...defaultInputs(10),
   djOracle: 'balanced',
   djTruthTable: '',
+  djMaskSeed: Math.floor(Math.random() * 2 ** 30),
   targets: ['uniform', 'FakeGuadalupe'],
   noiseType: 'depolarizing',
   readoutError: false,

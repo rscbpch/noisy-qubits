@@ -5,9 +5,20 @@ from typing import Literal
 
 from qiskit_aer.noise import NoiseModel
 
-from .devices import DEVICES, build_device_noise_model, check_fits, run_counts, transpile_for_device
+from .devices import (
+    DEVICES,
+    build_device_noise_model,
+    check_fits,
+    run_counts,
+    transpile_for_device,
+)
 from .slider import slider_label, validate_slider
-from .uniform import DEFAULT_READOUT, NOISE_TYPES, build_uniform_noise_model, readout_flips
+from .uniform import (
+    DEFAULT_READOUT,
+    NOISE_TYPES,
+    build_uniform_noise_model,
+    readout_flips,
+)
 
 NoiseType = Literal[
     "depolarizing", "bit_flip", "phase_flip", "amplitude_damping", "readout"

@@ -3,7 +3,15 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    StrictStr,
+    model_validator,
+)
 from pydantic.alias_generators import to_camel
 
 from ..noise import DEVICES, NOISE_TYPES
@@ -31,6 +39,10 @@ class DeutschJozsaParams(Camel):
     n_qubits: StrictInt
     oracle: Literal["constant-0", "constant-1", "balanced"]
     truth_table: Optional[StrictStr] = None
+    # Balanced oracle f(x) = mask . x (mod 2). Send the same mask to get the
+    # same circuit in every run (devices, QASM export, compare grid). When it
+    # is left out the API picks one and returns it in RunResponse.oracle.
+    mask: Optional[StrictInt] = None
 
 
 class QftParams(Camel):
@@ -65,6 +77,9 @@ class RunRequest(Camel):
     slider: StrictInt = Field(ge=1, le=100)
     shots: StrictInt = Field(ge=MIN_SHOTS, le=MAX_SHOTS)
     zne: StrictBool = False
+    # Fixes the simulator's random numbers (and the balanced oracle when no
+    # mask is given), so the same request gives the same counts.
+    seed: Optional[StrictInt] = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def _device_needed(self):
@@ -97,6 +112,13 @@ class QubitProbability(Camel):
     noisy: float
 
 
+class OracleInfo(Camel):
+    """Deutsch-Jozsa only: which oracle was run."""
+    expected: Literal["constant", "balanced"]
+    kind: Literal["constant-0", "constant-1", "balanced", "typed"]
+    mask: Optional[int] = None
+
+
 class RunResponse(Camel):
     circuit: Circuit
     slider_label: str
@@ -109,6 +131,7 @@ class RunResponse(Camel):
     verdict: Literal["PASS", "RECOVERED", "FAIL"]
     mitigation: Optional[ZneData]
     per_qubit: list[QubitProbability]
+    oracle: Optional[OracleInfo] = None
 
 
 class AlgorithmInfo(Camel):

@@ -38,7 +38,12 @@ export interface Circuit {
 /** The typed inputs of one algorithm. */
 export type AlgorithmParams =
   | { algorithm: 'superposition'; nQubits: number }
-  | { algorithm: 'deutsch_jozsa'; nQubits: number; oracle: 'constant-0' | 'constant-1' | 'balanced'; truthTable?: string }
+  /**
+   * mask: the balanced oracle f(x) = mask . x (mod 2), from 1 to 2^(nQubits - 1) - 1.
+   * Send the same mask to run the same circuit everywhere (devices, QASM, compare grid).
+   * Left out: the API picks one and returns it in RunResponse.oracle.
+   */
+  | { algorithm: 'deutsch_jozsa'; nQubits: number; oracle: 'constant-0' | 'constant-1' | 'balanced'; truthTable?: string; mask?: number }
   | { algorithm: 'qft'; nQubits: number; inputState: string }
   /** nQubits - 1 counting qubits. The phase is k / 2^(nQubits - 1); k / 512 at 10 qubits. */
   | { algorithm: 'qpe'; nQubits: number; phaseK: number }
@@ -72,6 +77,16 @@ export interface NoiseSettings {
   slider: number
   shots: number
   zne: boolean
+  /** Optional, whole number >= 0: fixes the simulator's random numbers, so the same request gives the same counts. */
+  seed?: number
+}
+
+/** Deutsch-Jozsa only: the oracle that was run. */
+export interface OracleInfo {
+  expected: 'constant' | 'balanced'
+  kind: 'constant-0' | 'constant-1' | 'balanced' | 'typed'
+  /** Present for the balanced (non-typed) oracle. */
+  mask?: number
 }
 
 export interface RunRequest extends NoiseSettings {
@@ -146,6 +161,8 @@ export interface RunResponse {
   /** null when ZNE is off or was not needed. */
   mitigation: ZneData | null
   perQubit: QubitProbability[]
+  /** Deutsch-Jozsa only; null for the other algorithms. */
+  oracle: OracleInfo | null
   // bloch and stateVector: Member 3 to define.
   bloch?: QubitBloch[]
    stateVector?: StateVectorData

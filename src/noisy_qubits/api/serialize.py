@@ -69,6 +69,16 @@ def circuit_run_to_json(circuit: QuantumCircuit, run: CircuitRun) -> dict:
     }
 
 
+def _oracle_info(meta: dict) -> dict | None:
+    """Deutsch-Jozsa's oracle, so the website can send the same one again."""
+    if "expected" not in meta or "oracle" not in meta:
+        return None
+    info = {"expected": meta["expected"], "kind": meta["oracle"]}
+    if meta.get("mask") is not None:
+        info["mask"] = meta["mask"]
+    return info
+
+
 def outcome_to_json(outcome: RunOutcome) -> dict:
     raw = outcome.raw
     return {
@@ -83,4 +93,5 @@ def outcome_to_json(outcome: RunOutcome) -> dict:
         "verdict": outcome.verdict,
         "mitigation": mitigation_to_json(outcome.mitigation),
         "perQubit": [{"qubit": q.qubit, "ideal": q.ideal, "noisy": q.noisy} for q in outcome.per_qubit],
+        "oracle": _oracle_info(raw.meta) if raw.name == "deutsch_jozsa" else None,
     }

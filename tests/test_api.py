@@ -28,7 +28,7 @@ def test_run_response_shape():
     assert r.status_code == 200
     j = r.json()
     assert set(j) == {"circuit", "sliderLabel", "shots", "counts", "idealScore", "score",
-                      "baseline", "passLine", "verdict", "mitigation", "perQubit"}
+                      "baseline", "passLine", "verdict", "mitigation", "perQubit", "oracle"}
     assert j["verdict"] == "PASS" and j["mitigation"] is None
     assert j["sliderLabel"] == "Slider 40 means 2% error per gate"
     assert j["circuit"]["numQubits"] == 4
@@ -71,3 +71,38 @@ def test_bad_input_gives_422_with_a_message(change, fragment):
     r = client.post("/api/run", json={**BODY, **change})
     assert r.status_code == 422
     assert fragment in r.json()["message"]
+
+def _cx_controls(body: dict) -> list[int]:
+    return [op["qubits"][0] for op in body["circuit"]["ops"] if op["name"] == "cx"]
+
+
+def test_same_mask_gives_same_oracle_on_every_run():
+    body = {**BODY, "params": {**BODY["params"], "mask": 0b101}}
+    first, second = client.post("/api/run", json=body), client.post("/api/run", json=body)
+    assert first.status_code == second.status_code == 200
+    assert first.json()["oracle"] == {"expected": "balanced", "kind": "balanced", "mask": 0b101}
+    assert _cx_controls(first.json()) == _cx_controls(second.json()) == [0, 2]
+
+
+def test_mask_without_input_is_returned_so_it_can_be_sent_again():
+    first = client.post("/api/run", json=BODY).json()
+    mask = first["oracle"]["mask"]
+    again = client.post("/api/run", json={**BODY, "params": {**BODY["params"], "mask": mask}}).json()
+    assert _cx_controls(again) == _cx_controls(first)
+
+
+def test_same_seed_gives_same_oracle_and_counts():
+    body = {**BODY, "seed": 7}
+    first, second = client.post("/api/run", json=body).json(), client.post("/api/run", json=body).json()
+    assert first["oracle"] == second["oracle"]
+    assert first["counts"] == second["counts"]
+
+
+def test_bad_mask_is_rejected():
+    r = client.post("/api/run", json={**BODY, "params": {**BODY["params"], "mask": 0}})
+    assert r.status_code == 422 and "mask" in r.json()["message"].lower()
+
+
+def test_oracle_is_null_for_other_algorithms():
+    body = {**BODY, "params": {"algorithm": "superposition", "nQubits": 3}}
+    assert client.post("/api/run", json=body).json()["oracle"] is None
