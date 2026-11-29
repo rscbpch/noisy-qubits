@@ -4,6 +4,7 @@ import type { AlgorithmId } from './api/types'
 import AboutPanel from './components/about/AboutPanel'
 import ResultsTab, { type ResultsTabProps } from './components/results/ResultsTab'
 import Placeholder from './components/ui/Placeholder'
+import DeviceComparison from './components/devices/DeviceComparison'
 
 /** What a tab may use to draw itself. */
 export interface TabContext extends ResultsTabProps {
@@ -16,13 +17,20 @@ interface Tab {
   render: (context: TabContext) => ReactNode
 }
 
+const bars = [
+  { id: "uniform", label: "Uniform noise", score: 0.97 },
+  { id: "guadalupe", label: "FakeGuadalupe", score: 0.966 },
+  { id: "kolkata", label: "FakeKolkata", score: 0.476 },
+];
+
 export const TABS = [
   { id: 'results', label: 'Circuit & results', render: (c) => <ResultsTab {...c} /> },
   { id: 'mitigation', label: 'Error mitigation', render: () => <Placeholder title="Error mitigation (ZNE)" owner="Member 5" /> },
   { id: 'qasm', label: 'QASM & import', render: () => <Placeholder title="QASM export, gate box and import" owner="Member 2, later step" /> },
   { id: 'bloch', label: 'Bloch sphere', render: () => <Placeholder title="Bloch sphere" owner="Member 3" /> },
   { id: 'statevector', label: 'State vector', render: () => <Placeholder title="State vector" owner="Member 3" /> },
-  { id: 'devices', label: 'Devices', render: () => <Placeholder title="Device comparison" owner="Member 4" /> },
+  // { id: 'devices', label: 'Devices', render: () => <Placeholder title="Device comparison" owner="Member 4" /> },
+  { id: 'devices', label: 'Devices', render: () => <DeviceComparison bars={bars}/>},
   { id: 'about', label: 'About', render: (c) => <AboutPanel algorithm={c.algorithm} /> },
 ] as const satisfies readonly Tab[]
 
