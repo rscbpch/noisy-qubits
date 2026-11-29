@@ -245,6 +245,38 @@ class CircuitRunBody(Camel):
 class RunCircuitOk(CircuitRunBody):
     ok: Literal[True]
 
+# ---------- POST /api/states ----------
+class BlochVector(Camel):
+    x: float
+    y: float
+    z: float
+
+
+class QubitBloch(Camel):
+    qubit: int
+    ideal: BlochVector
+    noisy: BlochVector
+
+
+class StateVectorRow(Camel):
+    state: str
+    ideal_real: float
+    ideal_imag: float
+    ideal_probability: float
+    noisy_probability: float
+
+
+class StateVectorData(Camel):
+    rows: list[StateVectorRow]
+    fidelity: float
+    purity: float
+    num_states: int
+    stay_probability: float
+
+
+class StatesResponse(Camel):
+    bloch: list[QubitBloch]
+    state_vector: StateVectorData
 
 class ErrorBody(BaseModel):
     message: str
