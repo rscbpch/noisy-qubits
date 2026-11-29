@@ -70,5 +70,17 @@ export async function mockRun(request: RunRequest): Promise<RunResponse> {
     mitigation,
     perQubit: [],
     bloch: [],
+    oracle: mockOracle(params),
   }
+}
+
+/** Deutsch-Jozsa's oracle, echoed back as the API does. */
+function mockOracle(params: RunRequest['params']): RunResponse['oracle'] {
+  if (params.algorithm !== 'deutsch_jozsa') return null
+  if (params.truthTable) {
+    const constant = new Set(params.truthTable).size === 1
+    return { expected: constant ? 'constant' : 'balanced', kind: 'typed' }
+  }
+  if (params.oracle !== 'balanced') return { expected: 'constant', kind: params.oracle }
+  return { expected: 'balanced', kind: 'balanced', ...(params.mask !== undefined && { mask: params.mask }) }
 }

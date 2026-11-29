@@ -23,10 +23,25 @@ from ..noise.devices import get_backend
 from ..qasm_io import export_qasm, parse_qasm
 from ..testflow import run_test
 from .schemas import (
-    AlgorithmInfo, DeviceInfo, ErrorBody, QasmRequest, QasmResponse, RunRequest, RunResponse,
-    RunCircuitOk, RunCircuitRequest, ValidateFailed, ValidateOk, ValidateRequest,
+    AlgorithmInfo,
+    DeviceInfo,
+    ErrorBody,
+    QasmRequest,
+    QasmResponse,
+    RunCircuitOk,
+    RunCircuitRequest,
+    RunRequest,
+    RunResponse,
+    ValidateFailed,
+    ValidateOk,
+    ValidateRequest,
 )
-from .serialize import circuit_run_to_json, circuit_to_json, outcome_to_json, params_to_kwargs
+from .serialize import (
+    circuit_run_to_json,
+    circuit_to_json,
+    outcome_to_json,
+    params_to_kwargs,
+)
 
 log = logging.getLogger("noisy_qubits.api")
 app = FastAPI(title="Noisy Qubits API")
@@ -86,6 +101,7 @@ def run(request: RunRequest) -> dict:
         device=request.device,
         shots=request.shots,
         zne_on=request.zne,
+        seed=request.seed,
     )
     return outcome_to_json(outcome)
 
@@ -125,9 +141,13 @@ def qasm(request: QasmRequest) -> dict:
     # The user-level circuit, not run and not transpiled for a device.
     circuit = _BUILDERS[request.params.algorithm](**params_to_kwargs(request))
     notes = []
-    if circuit.metadata and circuit.metadata.get("oracle") == "balanced":
-        # build() picks a random balanced oracle each time it is called.
-        notes.append("The balanced oracle is chosen at random, so a test run may use a different one.")
+    meta = circuit.metadata or {}
+    if meta.get("oracle") == "balanced":
+        notes.append(f"Balanced oracle mask = {meta['mask']}.")
+        if getattr(request.params, "mask", None) is None:
+            # No mask sent: build() picked one at random.
+            notes.append("The balanced oracle is chosen at random, so a test run may use a different one. "
+                         "Send this mask to run the same oracle.")
     return {"qasm": export_qasm(circuit, notes)}
 
 
