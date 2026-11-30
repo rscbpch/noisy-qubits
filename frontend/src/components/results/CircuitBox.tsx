@@ -1,9 +1,8 @@
-// The collapsible circuit box under the results (Member 2). It draws the circuit
+// The circuit of the last run (Member 2). It draws the circuit
 // the API returned for the run, so it matches what was simulated.
 import type { Circuit } from '../../api/types'
 import CircuitDiagram from '../circuit/CircuitDiagram'
 import { summarize } from '../circuit/summarize'
-import Collapsible from '../ui/Collapsible'
 import Legend from '../ui/Legend'
 import './CircuitBox.css'
 
@@ -21,21 +20,18 @@ export default function CircuitBox({ circuit, running }: Props) {
   if (running) message = 'Running the test...'
   else if (circuit) message = 'The sample data has no circuit. Connect the API to see it.'
 
+  if (!drawable) return <p className="circuit-message">{message}</p>
+
   return (
-    <Collapsible title="Circuit" note={drawable ? summarize(drawable) : undefined}>
-      {drawable ? (
-        <>
-          <CircuitDiagram circuit={drawable} label={`Circuit with ${summarize(drawable)}`} />
-          <Legend items={[
-            { label: 'Gate', color: 'var(--accent)' },
-            { label: 'Controlled phase', color: 'var(--controlled)' },
-            { label: 'Measurement', color: 'var(--ideal)' },
-          ]} />
-          <p className="circuit-message">Hover over a gate for details. Scroll sideways for long circuits.</p>
-        </>
-      ) : (
-        <p className="circuit-message">{message}</p>
-      )}
-    </Collapsible>
+    <>
+      <p className="circuit-message">{summarize(drawable)}.</p>
+      <CircuitDiagram circuit={drawable} label={`Circuit with ${summarize(drawable)}`} />
+      <Legend items={[
+        { label: 'Gate', color: 'var(--accent)' },
+        { label: 'Controlled phase', color: 'var(--controlled)' },
+        { label: 'Measurement', color: 'var(--ideal)' },
+      ]} />
+      <p className="circuit-message">Hover over a gate for details. Scroll sideways for long circuits.</p>
+    </>
   )
 }

@@ -3,6 +3,7 @@ import { useRef, useState, type ChangeEvent } from 'react'
 import { readQasmFile } from '../../lib/files'
 import Button from '../ui/Button'
 import Field from '../ui/Field'
+import './qasm.css'
 
 interface Props {
   text: string

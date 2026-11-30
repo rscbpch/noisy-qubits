@@ -10,10 +10,14 @@ export const MAX_TARGETS = 3
 
 export const targetLabel = (id: TargetId) => (id === 'uniform' ? 'Uniform noise' : id)
 
+/** Run a built-in algorithm, or a circuit the user typed or pasted. */
+export type CircuitSource = 'algorithm' | 'own'
+
 export type OracleChoice = 'constant-0' | 'constant-1' | 'balanced' | 'typed'
 
 export interface Settings {
-  algorithm: AlgorithmId
+  /** null until the user picks one from the menu. */
+  algorithm: AlgorithmId | null
   nQubits: number
   qftInput: string
   qpeK: string
@@ -51,7 +55,7 @@ export function defaultInputs(nQubits: number): Pick<Settings, 'qftInput' | 'qpe
 }
 
 export const INITIAL_SETTINGS: Settings = {
-  algorithm: 'deutsch_jozsa',
+  algorithm: null,
   nQubits: 10,
   ...defaultInputs(10),
   djOracle: 'balanced',

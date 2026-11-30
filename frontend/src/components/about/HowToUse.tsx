@@ -6,9 +6,9 @@ const STEPS = [
   'Choose the noise: a fake device or uniform noise.',
   'Set the noise slider and check the shots (default 1024).',
   'Leave ZNE off for the first run, then press Run test.',
-  'Read the success rate and the outcomes histogram.',
+  'Read the success rate and the outcomes histogram. Earlier runs stay in the Showing menu above the results.',
   'If it failed, turn on ZNE and run again to see RECOVERED or FAIL and the before/after charts.',
-  'Run more algorithms to add rows to the Compare grid and see the highest passing noise level for each algorithm and noise option. Press Reset comparison to start a new set.',
+  'In Compare all algorithms at the bottom, press Add to the grid for each algorithm to see its highest passing noise level on every noise option. Press Reset comparison to start a new set.',
 ]
 
 export default function HowToUse() {

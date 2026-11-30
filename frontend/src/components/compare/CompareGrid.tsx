@@ -26,9 +26,24 @@ function cellTitle(row: CompareRow, column: TargetId, cell: Cell): string {
   return text
 }
 
-export default function CompareGrid({ rows }: { rows: CompareRow[] }) {
+/** What was searched for a row, such as "10 qubits, depolarizing, 1024 shots". */
+function rowSetup(row: CompareRow): string {
+  const noise = row.noiseType.replace('_', '-') + (row.readoutError ? ' + readout' : '')
+  const params = row.request.params
+  // Simon's uses n input and n output qubits.
+  const qubits = params.algorithm === 'simon' ? params.secret.length * 2 : params.nQubits
+  return qubits + ' qubits, ' + noise + ', ' + row.request.shots + ' shots'
+}
+
+interface Props {
+  rows: CompareRow[]
+  /** Opens the single-run detail for one algorithm and noise option (plan, Section 9.3). */
+  onOpen: (row: CompareRow, column: TargetId) => void
+}
+
+export default function CompareGrid({ rows, onOpen }: Props) {
   if (rows.length === 0) {
-    return <p className="compare-empty">No rows yet. Press Run test and a row is added here.</p>
+    return <p className="compare-empty">No rows yet. Set up an algorithm on the left and press Add to the grid.</p>
   }
 
   const heads: ReactNode[] = [<th key="algorithm">Algorithm</th>]
@@ -40,14 +55,20 @@ export default function CompareGrid({ rows }: { rows: CompareRow[] }) {
   for (let r = 0; r < rows.length; r++) {
     const row = rows[r]
     const cells: ReactNode[] = [
-      <th key="label" scope="row">{algorithmLabel(row.algorithm)}</th>,
+      <th key="label" scope="row">
+        {algorithmLabel(row.algorithm)}
+        <span className="compare-setup">{rowSetup(row)}</span>
+      </th>,
     ]
     for (let c = 0; c < COLUMNS.length; c++) {
       const column = COLUMNS[c]
       const cell = row.cells[column]
       cells.push(
-        <td key={column} className={cellClass(cell.withZne)} title={cellTitle(row, column, cell)}>
-          {cellText(cell)}
+        <td key={column} className={cellClass(cell.withZne)}>
+          <button type="button" className="compare-open" title={cellTitle(row, column, cell) + '. Click to run it.'}
+            onClick={() => onOpen(row, column)}>
+            {cellText(cell)}
+          </button>
         </td>,
       )
     }

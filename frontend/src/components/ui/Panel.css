@@ -1,0 +1,14 @@
+.panel { min-width: 0; padding: 22px 24px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); scroll-margin-top: calc(var(--header-height) + var(--report-bar-height, 110px) + 14px); }
+.panel-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.panel-head h2 { margin: 0; color: var(--ink); font-size: 17px; font-weight: 800; }
+.panel-head p { max-width: 80ch; margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.panel-actions { display: flex; gap: 8px; }
+/* Long lines are hard to read: running text stops at about 80 characters. */
+.panel p, .panel li { max-width: 80ch; }
+.panel-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.panel-columns > .section { margin-top: 0; }
+@media (max-width: 1100px) { .panel-columns { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .panel { padding: 18px 16px; }
+  .panel-head h2 { font-size: 16px; }
+}

@@ -5,6 +5,7 @@ import type { ControlProps } from './types'
 
 export default function AlgorithmInputs({ settings, onChange }: ControlProps) {
   const { algorithm, nQubits } = settings
+  if (algorithm === null) return null
 
   switch (algorithm) {
     case 'superposition':

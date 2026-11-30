@@ -1,0 +1,4 @@
+.segmented { display: flex; gap: 2px; padding: 3px; background: var(--hover); border: 1px solid var(--line); border-radius: 8px; }
+.segmented button { flex: 1; padding: 6px 8px; color: var(--muted); font-size: 13px; font-weight: 600; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.segmented button:hover { color: var(--ink); }
+.segmented button[aria-checked='true'] { color: var(--accent-dark); background: var(--card); box-shadow: 0 1px 2px #0000001a; }

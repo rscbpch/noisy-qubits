@@ -1,11 +1,19 @@
-.page-columns { display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: start; gap: 20px; max-width: 1500px; margin: 0 auto; padding: 20px 28px; }
+.page-columns { display: grid; grid-template-columns: 340px minmax(0, 1fr); align-items: start; gap: 24px; max-width: 1500px; margin: 0 auto; padding: 20px 28px 24px; }
 /* The settings stay in view while the results scroll. */
-.page-sidebar { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; border-radius: var(--radius); }
+.page-sidebar { position: sticky; top: calc(var(--header-height) + 16px); max-height: calc(100vh - var(--header-height) - 32px); overflow: auto; scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color .2s; }
+/* The scrollbar is hidden until the pointer is over the settings, then faint. */
+.page-sidebar:hover, .page-sidebar:focus-within { scrollbar-color: rgb(0 0 0 / 0.18) transparent; }
+/* Safari does not support scrollbar-color. */
+.page-sidebar::-webkit-scrollbar { width: 6px; }
+.page-sidebar::-webkit-scrollbar-track { background: transparent; }
+.page-sidebar::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
+.page-sidebar:hover::-webkit-scrollbar-thumb { background: rgb(0 0 0 / 0.18); }
 .page-main { min-width: 0; }
-.page-below { max-width: 1500px; margin: 0 auto; padding: 0 28px 36px; }
+.page-below { max-width: 1500px; margin: 0 auto; padding: 0 28px 40px; }
 
 @media (max-width: 900px) {
-  .page-columns { grid-template-columns: minmax(0, 1fr); padding: 14px; }
-  .page-sidebar { position: static; max-height: none; }
+  .page-columns { grid-template-columns: minmax(0, 1fr); padding: 14px 14px 28px; }
+  .page-sidebar { position: static; max-height: none; overflow: visible; }
   .page-below { padding: 0 14px 28px; }
+  .page-columns { gap: 18px; }
 }

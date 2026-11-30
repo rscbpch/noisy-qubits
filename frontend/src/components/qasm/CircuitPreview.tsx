@@ -2,6 +2,7 @@ import type { ValidateResponse } from '../../api/types'
 import type { RequestState } from '../../hooks/useDebouncedRequest'
 import CircuitDiagram from '../circuit/CircuitDiagram'
 import { summarize } from '../circuit/summarize'
+import './qasm.css'
 
 export default function CircuitPreview({ idle, loading, response, failure }: RequestState<ValidateResponse>) {
   const circuit = response?.ok ? response.circuit : null

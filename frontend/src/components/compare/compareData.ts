@@ -20,6 +20,10 @@ export interface Cell {
 
 export interface CompareRow {
   algorithm: AlgorithmId
+  /** The settings the row was searched with. Its slider, device and ZNE are not used. */
+  request: RunRequest
+  /** Same value for the same setup, so a row is never searched twice (plan, Section 13.8). */
+  key: string
   /** The noise type the Uniform noise column used when this row was run. */
   noiseType: NoiseType
   readoutError: boolean
@@ -84,13 +88,25 @@ export async function computeRow(
   }
   return {
     algorithm: base.params.algorithm,
+    request: base,
+    key: setupKey(base),
     noiseType: base.noiseType,
     readoutError: base.readoutError,
     cells: byColumn,
   }
 }
 
-/** Adds a row, or replaces the row of the same algorithm. */
+/**
+ * What decides a row: the algorithm and its inputs, the noise type for the
+ * Uniform noise column, and the shots. The slider, device and ZNE switch do not
+ * matter, because every column searches all slider values with and without ZNE.
+ */
+export function setupKey(request: RunRequest): string {
+  const { params, noiseType, readoutError, shots } = request
+  return JSON.stringify({ params, noiseType, readoutError, shots })
+}
+
+/** Adds a row, or replaces the row of the same algorithm (one row per algorithm, plan Section 9.3). */
 export function putRow(rows: CompareRow[], row: CompareRow): CompareRow[] {
   const next: CompareRow[] = []
   let replaced = false
