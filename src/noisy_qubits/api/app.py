@@ -18,29 +18,17 @@ from fastapi.responses import JSONResponse
 from ..algorithms import ALGORITHM_INFO, deutsch_jozsa, qft, qpe, simon, superposition
 from ..circuit_run import run_circuit
 from ..gate_text import parse_gates
-from ..noise import DEVICES
+from ..noise import DEVICES, build_noise_model
 from ..noise.devices import get_backend
 from ..qasm_io import export_qasm, parse_qasm
+from ..states import compute_states
 from ..testflow import run_test
 from .schemas import (
-    AlgorithmInfo,
-    DeviceInfo,
-    ErrorBody,
-    QasmRequest,
-    QasmResponse,
-    RunCircuitOk,
-    RunCircuitRequest,
-    RunRequest,
-    RunResponse,
-    ValidateFailed,
-    ValidateOk,
-    ValidateRequest,
+    AlgorithmInfo, DeviceInfo, ErrorBody, QasmRequest, QasmResponse, RunRequest, RunResponse,
+    RunCircuitOk, RunCircuitRequest, StatesResponse, ValidateFailed, ValidateOk, ValidateRequest,
 )
 from .serialize import (
-    circuit_run_to_json,
-    circuit_to_json,
-    outcome_to_json,
-    params_to_kwargs,
+    circuit_run_to_json, circuit_to_json, outcome_to_json, params_to_kwargs, states_to_json,
 )
 
 log = logging.getLogger("noisy_qubits.api")
@@ -171,3 +159,20 @@ def run_own_circuit(request: RunCircuitRequest) -> dict:
         zne_on=request.zne,
     )
     return circuit_run_to_json(parsed.circuit, outcome)
+
+
+def _noise_model(request: RunRequest):
+    """The noise model of a /api/run request. Readout error is left out: it only
+    changes the final measurement, and the state views are before measurement."""
+    if request.mode == "uniform":
+        return build_noise_model("uniform", request.slider, request.noise_type)
+    return build_noise_model("device", request.slider, device=request.device)
+
+
+@app.post("/api/states", response_model=StatesResponse,
+          responses={422: {"model": ErrorBody}, 500: {"model": ErrorBody}})
+def states(request: RunRequest) -> dict:
+    # The same body as /api/run (shots and zne are ignored). A separate endpoint, so
+    # /api/run stays fast: the density matrix costs a few seconds at 10 qubits.
+    circuit = _BUILDERS[request.params.algorithm](**params_to_kwargs(request))
+    return states_to_json(compute_states(circuit, _noise_model(request)))

@@ -6,6 +6,7 @@ from qiskit import QuantumCircuit
 from ..circuit_run import CircuitRun
 from ..mitigation import ZNEResult
 from ..result import RunOutcome
+from ..states import StatesResult
 from .schemas import RunRequest
 
 _ANGLE_GATES = {"rx", "ry", "rz", "cp", "p", "crx", "cry", "crz"}
@@ -94,4 +95,34 @@ def outcome_to_json(outcome: RunOutcome) -> dict:
         "mitigation": mitigation_to_json(outcome.mitigation),
         "perQubit": [{"qubit": q.qubit, "ideal": q.ideal, "noisy": q.noisy} for q in outcome.per_qubit],
         "oracle": _oracle_info(raw.meta) if raw.name == "deutsch_jozsa" else None,
+    }
+
+
+
+def states_to_json(result: StatesResult) -> dict:
+    bloch = []
+    for b in result.bloch:
+        bloch.append({
+            "qubit": b.qubit,
+            "ideal": {"x": b.ideal[0], "y": b.ideal[1], "z": b.ideal[2]},
+            "noisy": {"x": b.noisy[0], "y": b.noisy[1], "z": b.noisy[2]},
+        })
+    rows = []
+    for r in result.rows:
+        rows.append({
+            "state": r.state,
+            "idealReal": r.ideal_real,
+            "idealImag": r.ideal_imag,
+            "idealProbability": r.ideal_probability,
+            "noisyProbability": r.noisy_probability,
+        })
+    return {
+        "bloch": bloch,
+        "stateVector": {
+            "rows": rows,
+            "fidelity": result.fidelity,
+            "purity": result.purity,
+            "numStates": result.num_states,
+            "stayProbability": result.stay_probability,
+        },
     }
