@@ -5,3 +5,18 @@
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.5; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Every dropdown draws its own arrow, so it sits inside the padding like the text
+   does. Components set background-color, never the background shorthand. */
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b7280' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px 8px;
+  cursor: pointer;
+}
+select:not(.field select, .run-picker select) { padding: 5px 34px 5px 10px; background-color: var(--card); border: 1px solid var(--line-input); border-radius: var(--radius-small); }
+/* The algorithm menu before anything is picked. */
+select.placeholder, .field select.placeholder { color: var(--muted); }
+select option { color: var(--text); }
