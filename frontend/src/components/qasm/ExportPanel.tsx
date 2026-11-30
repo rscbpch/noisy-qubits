@@ -4,6 +4,7 @@ import type { AlgorithmParams } from '../../api/types'
 import { useQasmExport } from '../../hooks/useQasmExport'
 import { downloadText } from '../../lib/files'
 import Button from '../ui/Button'
+import './qasm.css'
 
 export default function ExportPanel({ params }: { params: AlgorithmParams | null }) {
   const { loading, response, failure } = useQasmExport(params)

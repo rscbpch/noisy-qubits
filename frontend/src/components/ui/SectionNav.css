@@ -1,0 +1,8 @@
+.section-nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 12px; }
+.section-nav a { flex: none; padding: 5px 12px; color: var(--label); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; background: var(--card); border: 1px solid var(--line); border-radius: 999px; }
+.section-nav a:hover { color: var(--ink); border-color: var(--line-input); }
+.section-nav a[aria-current='location'] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+/* On phones one row scrolls sideways; the fade shows there is more. */
+@media (max-width: 700px) {
+  .section-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 85%, transparent); }
+}

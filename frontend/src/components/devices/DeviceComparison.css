@@ -80,7 +80,7 @@
   font-size: 1.15rem; font-weight: 700; white-space: nowrap;
 }
 
-.dc__xlabel { padding: 0 4px; text-align: center; font-size: 1.05rem; overflow-wrap: anywhere; }
+.dc__xlabel { padding: 0 4px; text-align: center; font-size: 1.05rem; overflow-wrap: break-word; hyphens: manual; }
 .dc__err { display: block; color: var(--dc-fail); font-size: 0.75rem; }
 
 .dc__legend {

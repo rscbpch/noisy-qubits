@@ -1,0 +1,27 @@
+.chooser { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1200px) { .chooser { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .chooser { grid-template-columns: minmax(0, 1fr); } }
+.chooser-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; color: var(--text); font: inherit; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.chooser-card:hover { border-color: var(--accent-line); box-shadow: 0 2px 8px #0000000d; }
+.chooser-card[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); }
+.chooser-name { color: var(--ink); font-size: 15px; font-weight: 800; }
+.chooser-text { color: var(--muted); font-size: 13px; }
+.chooser-facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; font-size: 12.5px; }
+.chooser-facts dt { color: var(--muted); }
+.chooser-facts dd { margin: 0; color: var(--label); }
+/* Pushes the bar and the button to the bottom, so cards in a row line up. */
+.chooser-survives { display: grid; gap: 4px; margin-top: auto; padding-top: 4px; }
+.chooser-track { position: relative; height: 8px; overflow: hidden; background: var(--fail-bg); border-radius: 4px; }
+.chooser-track i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 4px; }
+.chooser-zne { background: var(--recovered); opacity: .55; }
+.chooser-raw { background: var(--pass); }
+.chooser-note { color: var(--muted); font-size: 12px; }
+.chooser-own { background: var(--bg); border-style: dashed; border-color: var(--line-input); }
+.chooser-own .chooser-pick { margin-top: auto; }
+.chooser-pick { align-self: flex-start; padding: 4px 10px; color: var(--accent-dark); font-size: 12.5px; font-weight: 700; background: var(--accent-soft); border-radius: var(--radius-small); }
+.chooser-card[aria-pressed='true'] .chooser-pick { color: var(--on-accent); background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .chooser-card { transition: none; } }
+
+.verdicts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.verdicts li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; background: var(--bg); border-radius: 8px; }
+.verdicts p { margin: 0; color: var(--muted); font-size: 13px; }

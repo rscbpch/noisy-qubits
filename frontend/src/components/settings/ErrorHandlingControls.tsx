@@ -12,17 +12,23 @@ const SAYS: Record<Expectation, string> = {
   fail: 'too noisy, even for ZNE',
 }
 
-export default function ErrorHandlingControls({ settings, onChange }: ControlProps) {
-  const row = rowFor(settings.algorithm, settings.djOracle === 'balanced')
+interface Props extends ControlProps {
+  /** Show what our experiment predicts. It was measured for the built-in algorithms only. */
+  forecast?: boolean
+}
+
+export default function ErrorHandlingControls({ settings, onChange, forecast = true }: Props) {
+  const algorithm = settings.algorithm
+  const row = algorithm && rowFor(algorithm, settings.djOracle === 'balanced')
   const setting = (target: TargetId) => (target === 'uniform' ? settings.noiseType : target)
   const predictions = settings.targets.map((target) => {
-    const range = passRange(row, setting(target))
+    const range = row ? passRange(row, setting(target)) : null
     return { target, outcome: range ? expectation(range, settings.slider) : null }
   })
 
   return (
     <>
-      <h2 className="settings-title settings-title-split">Error handling</h2>
+      <h3 className="setup-subtitle">Error mitigation</h3>
       <CheckField label="Zero-noise extrapolation (ZNE)" checked={settings.zne}
         onChange={(zne) => onChange({ zne })} />
       <span className="hint">
@@ -31,7 +37,7 @@ export default function ErrorHandlingControls({ settings, onChange }: ControlPro
         the run time.
       </span>
 
-      <div className="zne-forecast" aria-live="polite">
+      {forecast && algorithm && <div className="zne-forecast" aria-live="polite">
         <b>At slider {settings.slider}, our experiment says:</b>
         <ul>
           {predictions.map(({ target, outcome }) => (
@@ -44,7 +50,7 @@ export default function ErrorHandlingControls({ settings, onChange }: ControlPro
         {settings.nQubits !== 10 && (
           <span className="hint">Measured at 10 qubits. Fewer qubits usually survive more noise.</span>
         )}
-      </div>
+      </div>}
 
       {settings.readoutError && settings.targets.includes('uniform') && (
         <span className="hint zne-warn">

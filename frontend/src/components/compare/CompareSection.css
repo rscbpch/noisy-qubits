@@ -1,6 +1,4 @@
-.compare-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-.compare-head h2 { margin: 0; color: var(--ink); font-size: 13px; font-weight: 700; }
-.compare-note { max-width: 100ch; margin: 8px 0 10px; color: var(--muted); font-size: 12.5px; }
+.compare-note { max-width: 80ch; margin: 8px 0 10px; color: var(--muted); font-size: 12.5px; }
 .compare-empty { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
 .compare-progress { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; color: var(--label); font-size: 13px; }
 .compare-progress progress { width: 200px; accent-color: var(--accent); }
@@ -12,4 +10,8 @@
 .compare-cell { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .compare-cell--good { background: var(--pass-bg); color: var(--pass); }
 .compare-cell--mid { background: var(--recovered-bg); color: var(--recovered); }
-.compare-cell--bad { background: var(--fail-bg); color: var(--fail); }
+.compare-cell--bad { background: var(--fail-bg); color: var(--fail); }.compare-setup { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+.compare-open { width: 100%; padding: 0; color: inherit; font: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.compare-open:hover { text-decoration: underline; }
+.compare-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 12px; }
+.compare-status { color: var(--muted); font-size: 12.5px; }

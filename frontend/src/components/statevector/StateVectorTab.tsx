@@ -32,7 +32,9 @@ export default function StateVectorTab({ result }: { result: RunResponse | null 
   if (data === undefined) {
     return (
       <Section title="State vector">
-        <p style={{ color: 'var(--muted)', margin: 0 }}>No result yet. Click Run.</p>
+        <p style={{ color: 'var(--muted)', margin: 0 }}>
+          {result ? 'The API did not send the state vector for this run.' : 'No result yet. Click Run.'}
+        </p>
       </Section>
     )
   }

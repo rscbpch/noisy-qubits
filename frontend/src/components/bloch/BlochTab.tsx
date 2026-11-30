@@ -12,7 +12,9 @@ export default function BlochTab({ result }: { result: RunResponse | null }) {
   if (list.length === 0) {
     return (
       <Section title="Bloch sphere">
-        <p style={{ color: 'var(--muted)', margin: 0 }}>No result yet. Click Run.</p>
+        <p style={{ color: 'var(--muted)', margin: 0 }}>
+          {result ? 'The API did not send Bloch data for this run.' : 'No result yet. Click Run.'}
+        </p>
       </Section>
     )
   }

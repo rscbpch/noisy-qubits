@@ -1,0 +1,16 @@
+.report { display: grid; gap: 16px; }
+.report-error { margin: 0; padding: 10px 14px; color: var(--fail); background: var(--fail-bg); border-radius: 8px; font-size: 13px; }
+.report-subhead { margin: 22px 0 8px; color: var(--ink); font-size: 14px; font-weight: 700; }
+
+.start-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.start-steps li { padding: 14px; background: var(--bg); border-radius: 8px; }
+.start-steps span { display: grid; place-items: center; width: 24px; height: 24px; margin-bottom: 8px; color: var(--accent-dark); font-size: 13px; font-weight: 800; background: var(--accent-soft); border-radius: 50%; }
+.start-steps b { color: var(--ink); }
+.start-steps p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+
+/* The run picker and the section menu stay at the top while the results scroll. */
+.report-bar { position: sticky; top: var(--header-height); z-index: 5; margin: -20px 0 14px; padding: 14px 0 0; background: var(--bg); box-shadow: 0 1px 0 var(--line), 0 6px 8px -6px #0000001f; }
+.run-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.run-picker label { display: flex; flex: 1 1 360px; align-items: center; gap: 10px; min-width: 0; color: var(--label); font-size: 13px; font-weight: 700; }
+.run-picker select { text-overflow: ellipsis; flex: 1; min-width: 0; padding: 7px 34px 7px 10px; color: var(--ink); font-weight: 600; background-color: var(--card); border: 1px solid var(--line-input); border-radius: var(--radius-small); }
+.run-picker-note { flex: 1 1 260px; padding: 4px 10px; color: var(--recovered); font-size: 12.5px; background: var(--recovered-bg); border-radius: var(--radius-small); }

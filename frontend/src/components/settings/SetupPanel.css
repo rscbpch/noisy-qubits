@@ -1,0 +1,8 @@
+.setup { display: grid; gap: 14px; }
+.setup-step { padding: 18px 20px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.setup-title { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; color: var(--ink); font-size: 15px; font-weight: 800; }
+.setup-title span { display: grid; place-items: center; width: 24px; height: 24px; color: var(--on-accent); font-size: 13px; background: var(--accent); border-radius: 50%; }
+.setup-subtitle { margin: 22px 0 0; padding-top: 16px; color: var(--ink); font-size: 13px; font-weight: 700; border-top: 1px solid var(--line); }
+/* The Run button stays at the bottom of the panel while the settings scroll.
+   The gap above it is always 16px: the negative margin cancels the 14px grid gap. */
+.setup-run { position: sticky; bottom: 0; margin-top: -14px; padding-top: 16px; background: var(--bg); }

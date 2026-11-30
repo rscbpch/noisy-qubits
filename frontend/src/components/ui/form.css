@@ -2,8 +2,9 @@
 .field > label, .field > legend { display: block; padding: 0; color: var(--label); font-size: 13px; font-weight: 500; }
 .field select, .field input[type='text'], .field input[type='number'], .field textarea {
   display: block; width: 100%; margin-top: 6px; padding: 8px 10px; font-weight: 400; color: var(--text);
-  background: var(--card); border: 1px solid var(--line-input); border-radius: var(--radius-small);
+  background-color: var(--card); border: 1px solid var(--line-input); border-radius: var(--radius-small);
 }
+.field select { padding-right: 34px; }
 .field textarea { resize: vertical; }
 .field input[type='range'] { display: block; width: 100%; margin: 8px 0 0; accent-color: var(--accent); }
 .field .mono { font-family: var(--font-mono); }

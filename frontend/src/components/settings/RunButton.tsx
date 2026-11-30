@@ -1,11 +1,17 @@
 import Button from '../ui/Button'
 import './RunButton.css'
 
-export default function RunButton({ running, disabled }: { running: boolean; disabled: boolean }) {
+interface Props {
+  label: string
+  running: boolean
+  disabled: boolean
+}
+
+export default function RunButton({ label, running, disabled }: Props) {
   return (
     <div className="run">
       <Button variant="primary" type="submit" disabled={disabled || running}>
-        {running ? 'Running...' : 'Run test'}
+        {running ? 'Running...' : label}
       </Button>
       <div className={running ? 'progress progress-running' : 'progress'} aria-hidden="true"><i /></div>
     </div>

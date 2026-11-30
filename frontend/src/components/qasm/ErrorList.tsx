@@ -1,5 +1,6 @@
 // Problems in typed text, with line numbers. The QASM import will use it too.
 import type { ValidationError } from '../../api/types'
+import './qasm.css'
 
 export default function ErrorList({ id, errors }: { id: string; errors: ValidationError[] }) {
   return (

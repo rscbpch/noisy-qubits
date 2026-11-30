@@ -22,7 +22,7 @@ export default function QubitGraph({ perQubit }: { perQubit: QubitProbability[] 
       ': ideal ' + (item.ideal * 100).toFixed(1) + '%, noisy ' + (item.noisy * 100).toFixed(1) + '%'
 
     columns.push(
-      <div key={item.qubit} title={tip} style={{ flex: 1, minWidth: 36, textAlign: 'center' }}>
+      <div key={item.qubit} title={tip} style={{ flex: 1, minWidth: 26, textAlign: 'center' }}>
         <div
           style={{
             display: 'flex',
@@ -57,7 +57,7 @@ export default function QubitGraph({ perQubit }: { perQubit: QubitProbability[] 
 
   return (
     <div>
-      <div style={{ display: 'flex', gap: 6 }}>{columns}</div>
+      <div style={{ display: 'flex', gap: 4, overflowX: 'auto' }}>{columns}</div>
       <p style={{ margin: '8px 0 0', color: 'var(--muted)', fontSize: 13 }}>
         Bar height is the chance the qubit reads 1, from 0% to 100%.
       </p>

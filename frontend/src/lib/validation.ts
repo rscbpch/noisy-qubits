@@ -21,6 +21,7 @@ export const djMask = (seed: number, nQubits: number) => 1 + (seed % (2 ** (nQub
 
 export function checkParams(s: Settings): Checked {
   const { algorithm, nQubits } = s
+  if (algorithm === null) return fail('Select an algorithm to run.')
   switch (algorithm) {
     case 'superposition':
       return pass({ algorithm, nQubits })
