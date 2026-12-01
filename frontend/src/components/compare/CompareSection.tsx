@@ -7,7 +7,9 @@ import type { AlgorithmId, RunRequest } from '../../api/types'
 import { algorithmLabel } from '../../data/algorithms'
 import type { TargetId } from '../../settings'
 import Button from '../ui/Button'
+import ErrorNote from '../ui/ErrorNote'
 import Legend from '../ui/Legend'
+import { Spinner } from '../ui/Loading'
 import Panel from '../ui/Panel'
 import CompareGrid from './CompareGrid'
 import { computeRow, putRow, SEARCHES_PER_ROW, setupKey, type CompareRow } from './compareData'
@@ -88,11 +90,11 @@ export default function CompareSection({ request, unavailable, onOpen }: Props) 
         change the grid. The algorithm inputs, noise type and shots do. Columns are always all four noise
         options. Click a cell to run that algorithm on that noise option at your slider value.
       </p>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <ErrorNote message={error} />}
       {progress && (
         <div className="compare-progress">
           <span>
-            Searching {algorithmLabel(progress.algorithm)}: {progress.done} of {progress.total} searches
+            <Spinner />{' '}Searching {algorithmLabel(progress.algorithm)}: {progress.done} of {progress.total} searches
           </span>
           <progress value={progress.done} max={progress.total} />
         </div>

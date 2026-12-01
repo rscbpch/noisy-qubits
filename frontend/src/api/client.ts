@@ -13,27 +13,63 @@ export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 // When deployed, set VITE_API_URL to the backend address, e.g. https://name.onrender.com
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
 
-/** Every API error has the body {"message": "..."}, written for the user. */
+/** A run that takes longer than this is stopped: the server is overloaded or stuck. */
+const TIMEOUT_MS = 120_000
+
+// Problems with the server, not with what the user typed. The website shows these
+// in amber with "try again later", so nobody thinks their input is wrong.
+// The deployed API runs on a free plan: it sleeps when unused, has little CPU,
+// and answers 502/503 while it starts up or when it runs out of memory.
+const SERVER = {
+  local: 'Cannot reach the API. Is it running? Start it with: uv run uvicorn noisy_qubits.api:app',
+  offline: 'You seem to be offline. Check your internet connection and try again.',
+  unreachable:
+    'Cannot reach the server right now. It runs on a free plan that sleeps when nobody is using it ' +
+    'and takes about a minute to wake up. Nothing is wrong with your setup: wait a moment and try again.',
+  timeout:
+    'The server took too long to answer (over 2 minutes). The free plan has little computing power, ' +
+    'so big runs are slow, especially when several people use the site at once. Nothing is wrong with ' +
+    'your setup: try again later, or use fewer shots or qubits.',
+  tooMany:
+    'Too many requests at once. The free server can only handle a few at a time. ' +
+    'Wait a minute and try again.',
+  busy:
+    'The server is busy or still starting up. This is a limit of the free hosting plan, ' +
+    'not a problem with your circuit. Try again in a minute.',
+  other: 'The server had a problem answering. Try again later.',
+} as const
+
+const SERVER_MESSAGES: ReadonlySet<string> = new Set(Object.values(SERVER))
+
+/** True when an error message is about the server (busy, asleep, offline), not the user's input. */
+export function isServerProblem(message: string): boolean {
+  return SERVER_MESSAGES.has(message)
+}
+
+/** API errors have the body {"message": "..."}, written for the user (e.g. invalid input). */
 async function errorMessage(response: Response): Promise<string> {
+  if (response.status === 429) return SERVER.tooMany
+  if ([502, 503, 504].includes(response.status)) return SERVER.busy
   const body: unknown = await response.json().catch(() => null)
   const message = (body as { message?: unknown } | null)?.message
+  if (typeof message === 'string') return message
   // No message means something else answered, such as the proxy when the API is off.
-  return typeof message === 'string'
-    ? message
-    : `The API returned an error (${response.status}). Is it running?`
+  return API_URL ? SERVER.other : SERVER.local
 }
 
 async function request<T>(path: string, body?: unknown): Promise<T> {
   let response: Response
   try {
-    response = await fetch(
-      API_URL + path,
-      body === undefined
-        ? undefined
-        : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
-    )
-  } catch {
-    throw new Error('Cannot reach the API. Is it running?')
+    response = await fetch(API_URL + path, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      ...(body === undefined
+        ? {}
+        : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    })
+  } catch (reason) {
+    if ((reason as Error).name === 'TimeoutError') throw new Error(SERVER.timeout)
+    if (!navigator.onLine) throw new Error(SERVER.offline)
+    throw new Error(API_URL ? SERVER.unreachable : SERVER.local)
   }
   if (!response.ok) throw new Error(await errorMessage(response))
   return (await response.json()) as T

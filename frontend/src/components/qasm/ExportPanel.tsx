@@ -4,6 +4,8 @@ import type { AlgorithmParams } from '../../api/types'
 import { useQasmExport } from '../../hooks/useQasmExport'
 import { downloadText } from '../../lib/files'
 import Button from '../ui/Button'
+import ErrorNote from '../ui/ErrorNote'
+import Loading from '../ui/Loading'
 import './qasm.css'
 
 export default function ExportPanel({ params }: { params: AlgorithmParams | null }) {
@@ -29,9 +31,9 @@ export default function ExportPanel({ params }: { params: AlgorithmParams | null
 
   return (
     <>
-      {failure && <p className="error" role="alert">{failure}</p>}
+      {failure && <ErrorNote message={failure} />}
       {text === null
-        ? <p className="preview-message">{message}</p>
+        ? (params && !failure ? <Loading text={message} /> : <p className="preview-message">{message}</p>)
         // Focusable, so long text can be scrolled with the keyboard.
         : <pre className="qasm-code" tabIndex={0} aria-label="Generated OpenQASM">{text}</pre>}
       <div className="qasm-actions">

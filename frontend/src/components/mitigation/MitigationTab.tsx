@@ -7,6 +7,7 @@ import { passRange, rowFor, type NoiseSetting, type TableRow } from '../../data/
 import { percent } from '../../lib/format'
 import { targetLabel } from '../../settings'
 import Legend from '../ui/Legend'
+import Loading from '../ui/Loading'
 import Section from '../ui/Section'
 import StatTiles from '../ui/StatTiles'
 import StatusPill from '../ui/StatusPill'
@@ -45,7 +46,9 @@ export default function MitigationTab({ request, result, running }: Props) {
         <div>
           {zne && result
             ? verdictText(result.verdict, zne.reliable, result.passLine, zne.raw, zne.mitigated)
-            : noZneReason(request, result, running)}
+            : running && !result
+              ? <Loading text="Running the test..." />
+              : noZneReason(request, result, running)}
         </div>
       </div>
 
