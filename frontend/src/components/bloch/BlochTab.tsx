@@ -1,20 +1,22 @@
 // The Bloch sphere tab (Member 3): ideal and noisy side by side, one qubit at a time.
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import type { RunResponse } from '../../api/types'
+import type { StatesOutcome } from '../../hooks/useRunHistory'
 import Section from '../ui/Section'
 import BlochSphere from './BlochSphere'
 
-export default function BlochTab({ result }: { result: RunResponse | null }) {
+/** states: from /api/states for the run shown, or null before a run. */
+export default function BlochTab({ states }: { states: StatesOutcome | null }) {
   const [qubit, setQubit] = useState(0)
-  const list = result?.bloch ?? []
+  const list = states?.data?.bloch ?? []
 
   if (list.length === 0) {
+    let message = 'No result yet. Click Run.'
+    if (states?.loading) message = 'Computing the state before measurement...'
+    else if (states?.error) message = states.error
     return (
       <Section title="Bloch sphere">
-        <p style={{ color: 'var(--muted)', margin: 0 }}>
-          {result ? 'The API did not send Bloch data for this run.' : 'No result yet. Click Run.'}
-        </p>
+        <p style={{ color: states?.error ? 'var(--fail)' : 'var(--muted)', margin: 0 }}>{message}</p>
       </Section>
     )
   }

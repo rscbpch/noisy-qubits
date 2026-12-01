@@ -21,6 +21,7 @@ converts from Python's snake_case.
 | `POST /api/circuit/validate` | `ValidateRequest` | `ValidateResponse` | built (Member 2) |
 | `POST /api/qasm` | `QasmRequest` | `QasmResponse` | built (Member 2) |
 | `POST /api/run-circuit` | `RunCircuitRequest` | `RunCircuitResponse` | built (Member 2), **awaiting Member 1** |
+| `POST /api/states` | `RunRequest` | `StatesResponse` | built (Member 3) |
 
 `/api/compare` (Member 3) is not defined here.
 
@@ -106,6 +107,27 @@ user-level circuit, with one register `q` and one `c`.
   comment then says so.
 - **Open issue:** the balanced Deutsch-Jozsa oracle is random on every call, so
   the exported circuit can differ from the one a run used. A comment says so.
+
+## `POST /api/states`
+
+The state before measurement, for the Bloch sphere and the state vector view
+(project description, Section 7). The request is the same body as `/api/run`;
+`shots` and `zne` are not used, and neither is the readout error, because it
+only changes the final measurement.
+
+Response: `{bloch, stateVector}`
+
+- `bloch`: one `{qubit, ideal: {x, y, z}, noisy: {x, y, z}}` per qubit. A pure
+  qubit has length 1; noise or entanglement makes it shorter.
+- `stateVector`: `{rows, fidelity, purity, numStates, stayProbability}`. `rows`
+  are the 8 most likely basis states, each
+  `{state, idealReal, idealImag, idealProbability, noisyProbability}`.
+
+It is separate from `/api/run` so a run does not wait for the density matrix.
+The website calls both at the same time and keeps the answer with the run.
+In device mode the circuit is not mapped to the device layout here, unlike
+`/api/run`, so the state shows the device's error rates without the added SWAP
+gates.
 
 ## Running the user's own circuit
 

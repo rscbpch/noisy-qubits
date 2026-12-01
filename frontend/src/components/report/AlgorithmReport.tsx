@@ -109,8 +109,8 @@ export default function AlgorithmReport({ runs, run, onSelect, stale, algorithm,
         <Panel id="state" title="Quantum state"
           description="The state just before measurement, ideal against noisy.">
           <div className="panel-columns">
-            <BlochTab result={result} />
-            <StateVectorTab result={result} />
+            <BlochTab states={run.states} />
+            <StateVectorTab states={run.states} />
           </div>
         </Panel>
 

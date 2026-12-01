@@ -1,6 +1,7 @@
 // The State vector tab (Member 3): the most likely basis states and summary numbers.
 import type { ReactNode } from 'react'
-import type { RunResponse, StateVectorRow } from '../../api/types'
+import type { StateVectorRow } from '../../api/types'
+import type { StatesOutcome } from '../../hooks/useRunHistory'
 import { percent } from '../../lib/format'
 import Section from '../ui/Section'
 import StatTiles from '../ui/StatTiles'
@@ -26,15 +27,17 @@ function amplitude(row: StateVectorRow): string {
   return row.idealReal.toFixed(3) + ' ' + sign + ' ' + Math.abs(row.idealImag).toFixed(3) + 'i'
 }
 
-export default function StateVectorTab({ result }: { result: RunResponse | null }) {
-  const data = result?.stateVector
+/** states: from /api/states for the run shown, or null before a run. */
+export default function StateVectorTab({ states }: { states: StatesOutcome | null }) {
+  const data = states?.data?.stateVector
 
-  if (data === undefined) {
+  if (!data) {
+    let message = 'No result yet. Click Run.'
+    if (states?.loading) message = 'Computing the state before measurement...'
+    else if (states?.error) message = states.error
     return (
       <Section title="State vector">
-        <p style={{ color: 'var(--muted)', margin: 0 }}>
-          {result ? 'The API did not send the state vector for this run.' : 'No result yet. Click Run.'}
-        </p>
+        <p style={{ color: states?.error ? 'var(--fail)' : 'var(--muted)', margin: 0 }}>{message}</p>
       </Section>
     )
   }
@@ -45,7 +48,7 @@ export default function StateVectorTab({ result }: { result: RunResponse | null 
     rows.push(
       <tr key={row.state}>
         <td style={{ ...cellStyle, fontFamily: 'var(--font-mono)' }}>{row.state}</td>
-        <td style={{ ...cellStyle, fontFamily: 'var(--font-mono)' }}>{amplitude(row)}</td>
+        <td style={{ ...cellStyle, fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{amplitude(row)}</td>
         <td style={cellStyle}>{percent(row.idealProbability)}</td>
         <td style={cellStyle}>{percent(row.noisyProbability)}</td>
       </tr>,
