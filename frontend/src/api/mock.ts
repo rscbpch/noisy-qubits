@@ -69,7 +69,6 @@ export async function mockRun(request: RunRequest): Promise<RunResponse> {
     // Filled only when ZNE ran, which is when the raw test failed.
     mitigation,
     perQubit: [],
-    bloch: [],
     oracle: mockOracle(params),
   }
 }

@@ -4,7 +4,7 @@ import { ALGORITHMS, DEVICES } from '../data/algorithms'
 import { mockRun } from './mock'
 import type {
   AlgorithmInfo, AlgorithmParams, DeviceInfo, QasmResponse, RunCircuitRequest, RunCircuitResponse,
-  RunRequest, RunResponse, ValidateRequest, ValidateResponse,
+  RunRequest, RunResponse, StatesResponse, ValidateRequest, ValidateResponse,
 } from './types'
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
@@ -60,6 +60,11 @@ export function runCircuit(body: RunCircuitRequest): Promise<RunCircuitResponse>
 
 export function exportQasm(params: AlgorithmParams): Promise<QasmResponse> {
   return needsApi('/api/qasm', { params })
+}
+
+/** The Bloch vectors and state vector of a run: a density matrix, so it needs the API. */
+export function getStates(body: RunRequest): Promise<StatesResponse> {
+  return needsApi('/api/states', body)
 }
 
 export function runTest(body: RunRequest): Promise<RunResponse> {

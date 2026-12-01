@@ -163,9 +163,16 @@ export interface RunResponse {
   perQubit: QubitProbability[]
   /** Deutsch-Jozsa only; null for the other algorithms. */
   oracle: OracleInfo | null
-  // bloch and stateVector: Member 3 to define.
-  bloch?: QubitBloch[]
-   stateVector?: StateVectorData
+}
+
+// ---------- POST /api/states (Member 3) ----------
+// Request: the same body as /api/run (shots and zne are not used).
+
+/** The state before measurement, for the Bloch sphere and the state vector view. */
+export interface StatesResponse {
+  /** One entry per qubit. */
+  bloch: QubitBloch[]
+  stateVector: StateVectorData
 }
 
 // ---------- POST /api/circuit/validate ----------

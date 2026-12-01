@@ -99,12 +99,15 @@ export default function BlochSphere({ vector, color, title }: Props) {
     showlegend: false,
     margin: { l: 0, r: 0, t: 0, b: 0 },
     paper_bgcolor: 'rgba(0,0,0,0)',
+    // Plotly also draws flat x and y axes unless they are hidden.
+    xaxis: { visible: false },
+    yaxis: { visible: false },
     scene: {
       xaxis: HIDDEN_AXIS,
       yaxis: HIDDEN_AXIS,
       zaxis: HIDDEN_AXIS,
       aspectmode: 'cube',
-      camera: { eye: { x: 1.4, y: 1.4, z: 0.9 } },
+      camera: { eye: { x: 1.15, y: 1.15, z: 0.75 } },
     },
   }
 
