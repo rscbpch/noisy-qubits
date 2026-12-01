@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import type { StateVectorRow } from '../../api/types'
 import type { StatesOutcome } from '../../hooks/useRunHistory'
 import { percent } from '../../lib/format'
+import ErrorNote from '../ui/ErrorNote'
+import Loading from '../ui/Loading'
 import Section from '../ui/Section'
 import StatTiles from '../ui/StatTiles'
 
@@ -32,12 +34,12 @@ export default function StateVectorTab({ states }: { states: StatesOutcome | nul
   const data = states?.data?.stateVector
 
   if (!data) {
-    let message = 'No result yet. Click Run.'
-    if (states?.loading) message = 'Computing the state before measurement...'
-    else if (states?.error) message = states.error
+    let body = <p style={{ color: 'var(--muted)', margin: 0 }}>No result yet. Click Run.</p>
+    if (states?.loading) body = <Loading text="Computing the state before measurement..." />
+    else if (states?.error) body = <ErrorNote message={states.error} />
     return (
       <Section title="State vector">
-        <p style={{ color: states?.error ? 'var(--fail)' : 'var(--muted)', margin: 0 }}>{message}</p>
+        {body}
       </Section>
     )
   }

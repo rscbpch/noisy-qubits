@@ -1,0 +1,17 @@
+.loading { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: 14px; }
+.loading > div { display: grid; gap: 2px; padding-top: 1px; }
+.loading-slow { max-width: 60ch; color: var(--recovered); font-size: 12.5px; }
+
+/* 1em wide, so it matches the text next to it. currentColor works on dark buttons too. */
+.spinner {
+  display: inline-block; flex: none;
+  width: 1.1em; height: 1.1em;
+  border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.8;
+  animation: spinner-turn 0.8s linear infinite;
+}
+.loading .spinner { color: var(--accent); }
+@keyframes spinner-turn { to { transform: rotate(360deg); } }
+/* Without motion it still reads as "waiting": a still, half-open circle. */
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }

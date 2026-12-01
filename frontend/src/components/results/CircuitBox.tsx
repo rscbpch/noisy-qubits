@@ -4,6 +4,7 @@ import type { Circuit } from '../../api/types'
 import CircuitDiagram from '../circuit/CircuitDiagram'
 import { summarize } from '../circuit/summarize'
 import Legend from '../ui/Legend'
+import Loading from '../ui/Loading'
 import './CircuitBox.css'
 
 interface Props {
@@ -16,9 +17,10 @@ export default function CircuitBox({ circuit, running }: Props) {
   // The fake data has no gates, so there is nothing to draw with it.
   const drawable = circuit && circuit.ops.length > 0 ? circuit : null
 
+  if (running && !drawable) return <Loading text="Running the test..." />
+
   let message = 'Press Run test to see the circuit.'
-  if (running) message = 'Running the test...'
-  else if (circuit) message = 'The sample data has no circuit. Connect the API to see it.'
+  if (circuit) message = 'The sample data has no circuit. Connect the API to see it.'
 
   if (!drawable) return <p className="circuit-message">{message}</p>
 

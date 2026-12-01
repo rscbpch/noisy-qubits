@@ -2,6 +2,8 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import type { StatesOutcome } from '../../hooks/useRunHistory'
+import ErrorNote from '../ui/ErrorNote'
+import Loading from '../ui/Loading'
 import Section from '../ui/Section'
 import BlochSphere from './BlochSphere'
 
@@ -11,12 +13,12 @@ export default function BlochTab({ states }: { states: StatesOutcome | null }) {
   const list = states?.data?.bloch ?? []
 
   if (list.length === 0) {
-    let message = 'No result yet. Click Run.'
-    if (states?.loading) message = 'Computing the state before measurement...'
-    else if (states?.error) message = states.error
+    let body = <p style={{ color: 'var(--muted)', margin: 0 }}>No result yet. Click Run.</p>
+    if (states?.loading) body = <Loading text="Computing the state before measurement..." />
+    else if (states?.error) body = <ErrorNote message={states.error} />
     return (
       <Section title="Bloch sphere">
-        <p style={{ color: states?.error ? 'var(--fail)' : 'var(--muted)', margin: 0 }}>{message}</p>
+        {body}
       </Section>
     )
   }

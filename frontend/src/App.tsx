@@ -11,6 +11,7 @@ import { EMPTY_OWN_CIRCUIT, previewRequest, runRequest } from './components/qasm
 import AlgorithmReport from './components/report/AlgorithmReport'
 import OwnCircuitReport from './components/report/OwnCircuitReport'
 import SetupPanel from './components/settings/SetupPanel'
+import ErrorNote from './components/ui/ErrorNote'
 import { useCatalog } from './hooks/useCatalog'
 import { useCircuitPreview } from './hooks/useCircuitPreview'
 import { useManualRun } from './hooks/useManualRun'
@@ -105,7 +106,7 @@ export default function App() {
       }
       main={
         <>
-          {loadError && <p className="error" role="alert">{loadError}</p>}
+          {loadError && <ErrorNote message={loadError} />}
           {own ? (
             <OwnCircuitReport preview={preview} noise={noise} state={circuitRun} />
           ) : (

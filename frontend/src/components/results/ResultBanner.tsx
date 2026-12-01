@@ -2,6 +2,7 @@ import type { RunRequest, RunResponse } from '../../api/types'
 import { algorithmLabel } from '../../data/algorithms'
 import { percent } from '../../lib/format'
 import { targetLabel } from '../../settings'
+import Loading from '../ui/Loading'
 import StatusPill from '../ui/StatusPill'
 import './ResultBanner.css'
 
@@ -34,7 +35,7 @@ export default function ResultBanner({ run, running }: Props) {
             {message(run)}
           </>
         ) : running ? (
-          'Running the test...'
+          <Loading text="Running the test..." slowHint />
         ) : (
           <>Choose a setup on the left and press <b>Run test</b>.</>
         )}

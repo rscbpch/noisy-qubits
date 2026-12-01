@@ -16,6 +16,8 @@ import ResultBanner from '../results/ResultBanner'
 import ScoreTiles from '../results/ScoreTiles'
 import StateVectorTab from '../statevector/StateVectorTab'
 import Collapsible from '../ui/Collapsible'
+import ErrorNote from '../ui/ErrorNote'
+import Loading from '../ui/Loading'
 import Panel from '../ui/Panel'
 import SectionNav from '../ui/SectionNav'
 import AlgorithmChooser from './AlgorithmChooser'
@@ -86,7 +88,7 @@ export default function AlgorithmReport({ runs, run, onSelect, stale, algorithm,
       <div className="report">
         <Panel id="result" title="Result">
           <ResultBanner run={result ? { request, result } : null} running={mainRunning} />
-          {error && <p className="report-error" role="alert">{error}</p>}
+          {error && <ErrorNote message={error} />}
           <ScoreTiles result={result} />
         </Panel>
 
@@ -100,8 +102,8 @@ export default function AlgorithmReport({ runs, run, onSelect, stale, algorithm,
         <Panel id="outcomes" title="Measurement outcomes"
           description="What the qubits read at the end, over all shots.">
           <div className="panel-columns">
-            <OutcomesSection result={result} />
-            <QubitGraphSection result={result} />
+            <OutcomesSection result={result} running={mainRunning} />
+            <QubitGraphSection result={result} running={mainRunning} />
           </div>
         </Panel>
 
@@ -119,6 +121,7 @@ export default function AlgorithmReport({ runs, run, onSelect, stale, algorithm,
             <section className="noise-col" aria-labelledby="noise-devices-title">
               <h3 id="noise-devices-title" className="noise-col-title">Noise on each device</h3>
               <p className="noise-col-sub">Same algorithm and noise slider, run on every device picked.</p>
+              {run.running && <Loading text="Running on each device..." />}
               <DeviceComparison compact bars={deviceBars(run)} passLine={reference?.passLine}
                 baseline={reference?.baseline} loading={run.running}
                 subtitle={run.targets.length === 1

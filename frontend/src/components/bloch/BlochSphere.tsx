@@ -3,6 +3,7 @@
 import { lazy, Suspense } from 'react'
 import type { ComponentType } from 'react'
 import type { BlochVector } from '../../api/types'
+import Loading from '../ui/Loading'
 
 const STEPS = 24
 
@@ -116,7 +117,7 @@ export default function BlochSphere({ vector, color, title }: Props) {
   return (
     <div style={{ textAlign: 'center' }}>
       <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 14 }}>{title}</div>
-      <Suspense fallback={<div style={{ height: 260, color: 'var(--muted)' }}>Loading 3D view...</div>}>
+      <Suspense fallback={<div style={{ height: 260 }}><Loading text="Loading 3D view..." /></div>}>
         <Plot
           data={data}
           layout={layout}

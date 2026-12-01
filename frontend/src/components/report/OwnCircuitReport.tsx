@@ -6,6 +6,8 @@ import ErrorList from '../qasm/ErrorList'
 import CircuitPreview from '../qasm/CircuitPreview'
 import CircuitRunResult from '../qasm/run/CircuitRunResult'
 import '../qasm/run/RunCircuit.css'
+import ErrorNote from '../ui/ErrorNote'
+import Loading from '../ui/Loading'
 import Panel from '../ui/Panel'
 import './Report.css'
 
@@ -31,21 +33,23 @@ function describe(noise: NoiseSettings): string {
 export default function OwnCircuitReport({ preview, noise, state }: Props) {
   const { result, error, running } = state
 
-  let message = 'Press Run my circuit to simulate it with the noise on the left.'
-  if (running) message = 'Running your circuit...'
 
   return (
     <div className="report">
       <Panel id="own-preview" title="Your circuit" description="Drawn as you type, so you can check it before running.">
-        {preview.failure && <p className="report-error" role="alert">{preview.failure}</p>}
+        {preview.failure && <ErrorNote message={preview.failure} />}
         <CircuitPreview {...preview} />
       </Panel>
 
       <Panel id="own-result" title="Result" description={noise ? describe(noise) : 'Fix the shots on the left first.'}>
         <div aria-live="polite">
-          {error && <p className="report-error" role="alert">{error}</p>}
+          {error && <ErrorNote message={error} />}
           {result && !result.ok && <ErrorList id="run-errors" errors={result.errors} />}
-          {result?.ok ? <CircuitRunResult result={result} /> : !error && <p className="preview-message">{message}</p>}
+          {result?.ok
+            ? <CircuitRunResult result={result} />
+            : running
+              ? <Loading text="Running your circuit..." slowHint />
+              : !error && <p className="preview-message">Press Run my circuit to simulate it with the noise on the left.</p>}
         </div>
       </Panel>
     </div>
