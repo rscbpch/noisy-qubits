@@ -29,8 +29,7 @@ const SECTIONS = [
   { id: 'circuit', label: 'Circuit' },
   { id: 'outcomes', label: 'Outcomes' },
   { id: 'state', label: 'Quantum state' },
-  { id: 'mitigation', label: 'Error mitigation' },
-  { id: 'devices', label: 'Devices' },
+  { id: 'noise', label: 'Noise & mitigation' },
   { id: 'about', label: 'About' },
   // Below the results, because it covers every algorithm (plan, Section 11.2).
   { id: 'compare', label: 'Compare all algorithms' },
@@ -114,18 +113,24 @@ export default function AlgorithmReport({ runs, run, onSelect, stale, algorithm,
           </div>
         </Panel>
 
-        <Panel id="mitigation" title="Error mitigation (ZNE)"
-          description="Zero-noise extrapolation runs only when the raw test fails.">
-          <MitigationTab request={request} result={result} running={mainRunning} />
-        </Panel>
-
-        <Panel id="devices" title="Devices"
-          description="The same algorithm at the same noise level, on each device picked for this run.">
-          <DeviceComparison bars={deviceBars(run)} passLine={reference?.passLine}
-            baseline={reference?.baseline} loading={run.running}
-            subtitle={run.targets.length === 1
-              ? 'Only one device was picked for this run. Pick up to 3 under Run on to compare them.'
-              : ''} />
+        <Panel id="noise" title="Noise and error mitigation"
+          description="How much noise each device adds to this run, and whether ZNE could undo it.">
+          <div className="panel-columns noise-columns">
+            <section className="noise-col" aria-labelledby="noise-devices-title">
+              <h3 id="noise-devices-title" className="noise-col-title">Noise on each device</h3>
+              <p className="noise-col-sub">Same algorithm and noise slider, run on every device picked.</p>
+              <DeviceComparison compact bars={deviceBars(run)} passLine={reference?.passLine}
+                baseline={reference?.baseline} loading={run.running}
+                subtitle={run.targets.length === 1
+                  ? 'Only one device was picked. Pick up to 3 under Run on to compare them.'
+                  : ''} />
+            </section>
+            <section className="noise-col" aria-labelledby="noise-zne-title">
+              <h3 id="noise-zne-title" className="noise-col-title">Error mitigation (ZNE)</h3>
+              <p className="noise-col-sub">Zero-noise extrapolation runs only when the raw test fails.</p>
+              <MitigationTab request={request} result={result} running={mainRunning} />
+            </section>
+          </div>
         </Panel>
 
         <About algorithm={request.params.algorithm} />

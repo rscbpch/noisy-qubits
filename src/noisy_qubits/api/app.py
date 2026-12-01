@@ -3,16 +3,21 @@
     uv run uvicorn noisy_qubits.api:app --reload
 
 In development Vite forwards /api to port 8000 (frontend/vite.config.ts).
+When the website is hosted elsewhere (e.g. Vercel), list its address in the
+ALLOWED_ORIGINS environment variable, comma separated, so the browser may call
+this API: ALLOWED_ORIGINS=https://noisy-qubits.vercel.app
 Every error has the body {"message": "..."} so the website can show it as is.
 """
 from __future__ import annotations
 
 import logging
+import os
 from dataclasses import asdict
 from typing import Union
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from ..algorithms import ALGORITHM_INFO, deutsch_jozsa, qft, qpe, simon, superposition
@@ -33,6 +38,12 @@ from .serialize import (
 
 log = logging.getLogger("noisy_qubits.api")
 app = FastAPI(title="Noisy Qubits API")
+
+# Only needed when the website and the API are on different addresses.
+_origins = [o.strip().rstrip("/") for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+if _origins:
+    app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["GET", "POST"],
+                       allow_headers=["Content-Type"])
 
 
 def _error(status: int, message: str) -> JSONResponse:

@@ -2,23 +2,15 @@
   --dc-pass: var(--pass, #4c9a66);
   --dc-recovered: var(--recovered, #d99a2b);
   --dc-fail: var(--fail, #c0392b);
-  --dc-text: var(--text, #1c2333);
+  --dc-text: var(--ink, #1c2333);
   --dc-muted: var(--muted, #6b7280);
-  --dc-grid: var(--grid, #ececec);
-  --dc-bg: var(--bg, #fff);
+  --dc-grid: var(--line, #ececec);
+  --dc-bg: var(--card, #fff);
   --dc-height: 320px;
 
   margin: 0;
   color: var(--dc-text);
   font-family: inherit;
-}
-@media (prefers-color-scheme: dark) {
-  .dc {
-    --dc-text: var(--text, #e8eaf0);
-    --dc-muted: var(--muted, #9aa3b2);
-    --dc-grid: var(--grid, #2a3040);
-    --dc-bg: var(--bg, #161a23);
-  }
 }
 
 .dc__sub { margin: 0 0 12px; color: var(--dc-muted); }
@@ -95,6 +87,17 @@
 .dc__foot { margin-top: 12px; max-width: 60ch; color: var(--dc-muted); font-size: 0.9rem; }
 
 .dc--loading .dc__bar { opacity: 0.45; }
+
+/* Half-width column: shorter chart, text sized like the rest of the panel. */
+.dc--compact { --dc-height: 200px; }
+.dc--compact .dc__chart { grid-template-columns: 2.75rem 1fr; column-gap: 8px; }
+.dc--compact .dc__yaxis, .dc--compact .dc__plot { margin-top: 24px; }
+.dc--compact .dc__tick { font-size: 11px; }
+.dc--compact .dc__val { font-size: 13px; }
+.dc--compact .dc__xlabel { font-size: 12.5px; }
+.dc--compact .dc__bar { width: 56%; max-width: 72px; }
+.dc--compact .dc__sub, .dc--compact .dc__foot { font-size: 13px; }
+.dc--compact .dc__legend { margin-top: 12px; font-size: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
   .dc * { transition: none !important; }

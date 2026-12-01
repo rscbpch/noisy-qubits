@@ -9,6 +9,10 @@ import type {
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 
+// Where the API lives. Empty in development: Vite forwards /api to port 8000.
+// When deployed, set VITE_API_URL to the backend address, e.g. https://name.onrender.com
+const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+
 /** Every API error has the body {"message": "..."}, written for the user. */
 async function errorMessage(response: Response): Promise<string> {
   const body: unknown = await response.json().catch(() => null)
@@ -23,7 +27,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   let response: Response
   try {
     response = await fetch(
-      path,
+      API_URL + path,
       body === undefined
         ? undefined
         : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
