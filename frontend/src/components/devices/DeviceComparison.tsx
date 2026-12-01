@@ -20,6 +20,8 @@ export interface DeviceComparisonProps {
   loading?: boolean;
   subtitle?: string;
   footnote?: string;
+  /** Shorter bars and smaller text, for a half-width column. */
+  compact?: boolean;
 }
 
 export default function DeviceComparison({
@@ -30,6 +32,7 @@ export default function DeviceComparison({
   loading = false,
   subtitle = "Same algorithm, same noise slider, different fake devices.",
   footnote = "Devices differ because of their calibrated error rates and because mapping the circuit onto their qubit layout adds SWAP gates.",
+  compact = false,
 }: DeviceComparisonProps) {
   const scores = bars.map((b) => b.score).filter((s): s is number => s !== null);
   const scale = niceScale(Math.max(0, passLine, baseline, ...scores), autoscale);
@@ -37,7 +40,7 @@ export default function DeviceComparison({
 
   return (
     <figure
-      className={`dc${loading ? " dc--loading" : ""}`}
+      className={`dc${compact ? " dc--compact" : ""}${loading ? " dc--loading" : ""}`}
       style={{ "--n": Math.max(bars.length, 1) } as React.CSSProperties}
       aria-busy={loading}
     >
