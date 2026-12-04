@@ -4,6 +4,9 @@ superposition,uniform,bit_flip,0.97,0.485,100,100,0,1
 superposition,uniform,phase_flip,0.97,0.485,100,100,0,1
 superposition,uniform,amplitude_damping,0.97,0.485,100,100,0,1
 superposition,uniform,readout,0.97,0.485,100,100,0,1
+superposition,device,FakeGuadalupe,0.97,0.485,100,100,0,1
+superposition,device,FakeKolkata,0.97,0.485,100,100,0,2
+superposition,device,FakeMontreal,0.97,0.485,100,100,0,2
 dj_constant,uniform,depolarizing,1.0,0.5,100,100,0,0
 dj_constant,uniform,bit_flip,1.0,0.5,100,100,0,0
 dj_constant,uniform,phase_flip,1.0,0.5,100,100,0,0

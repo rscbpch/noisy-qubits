@@ -85,8 +85,8 @@ export default function MitigationTab({ request, result, running }: Props) {
             ]} />
             <ZneChart zne={zne} passLine={result.passLine} baseline={result.baseline} />
             <p className="mit-note">
-              The circuit is run three times. At x2 and x3 every gate G is replaced by G, G⁻¹, G (and
-              again for x3): the answer stays the same, but the noise grows. A curve through the three
+              The circuit is run three times. At x3 every gate G is replaced by G, G⁻¹, G; at x2 only
+              half of the gates are, spread evenly: the answer stays the same, but the noise grows. A curve through the three
               scores is read at noise 0. Readout error happens after the gates, so ZNE cannot remove it.
             </p>
           </Section>
