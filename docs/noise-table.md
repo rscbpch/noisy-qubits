@@ -11,9 +11,9 @@ A ZNE result only counts if it is reliable (the lowest measured score is at leas
 | Phase-flip (uniform) | 100 -> 100 | 100 -> 100 | 100 -> 100 | 12 -> 34 (+22) | 26 -> 63 (+37) | 78 -> 100 (+22) |
 | Amplitude damping, T1 (uniform) | 100 -> 100 | 100 -> 100 | 100 -> 100 | 18 -> 46 (+28) | 33 -> 77 (+44) | 100 -> 100 |
 | Readout error (uniform) | 100 -> 100 | 100 -> 100 | 100 -> 100 | 100 -> 100 | 100 -> 100 | 100 -> 100 |
-| FakeGuadalupe | not run | 100 -> 100 | 100 -> 100 | 10 -> 27 (+17) | 18 -> 52 (+34) | 100 -> 100 |
-| FakeKolkata | not run | 100 -> 100 | 100 -> 100 | 12 -> 34 (+22) | 29 -> 84 (+55) | 100 -> 100 |
-| FakeMontreal | not run | 100 -> 100 | 100 -> 100 | 15 -> 36 (+21) | 26 -> 76 (+50) | 100 -> 100 |
+| FakeGuadalupe | 100 -> 100 | 100 -> 100 | 100 -> 100 | 10 -> 27 (+17) | 18 -> 52 (+34) | 100 -> 100 |
+| FakeKolkata | 100 -> 100 | 100 -> 100 | 100 -> 100 | 12 -> 34 (+22) | 29 -> 84 (+55) | 100 -> 100 |
+| FakeMontreal | 100 -> 100 | 100 -> 100 | 100 -> 100 | 15 -> 36 (+21) | 26 -> 76 (+50) | 100 -> 100 |
 
 100 means it passed at every slider value tested. Raw data: `docs/noise_table.csv`.
 Regenerate: `uv run python -m noisy_qubits.experiments.noise_table --out results`

@@ -73,7 +73,7 @@ def main() -> None:
         if args.only and b.name != args.only:
             continue
         settings = [("uniform", nt, None) for nt in NOISE_TYPES]
-        if not args.no_devices and b.name != "superposition":
+        if not args.no_devices:
             settings += [("device", "mixed", d) for d in DEVICES]
         for mode, nt, dev in settings:
             row = run_setting(b, mode, nt, dev)

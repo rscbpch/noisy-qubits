@@ -22,6 +22,7 @@ const ALWAYS = r(100, 100)
 export const NOISE_TABLE: Record<TableRow, Partial<Record<NoiseSetting, PassRange>>> = {
   superposition: {
     depolarizing: ALWAYS, bit_flip: ALWAYS, phase_flip: ALWAYS, amplitude_damping: ALWAYS,
+    FakeGuadalupe: ALWAYS, FakeKolkata: ALWAYS, FakeMontreal: ALWAYS,
   },
   deutsch_jozsa: {
     depolarizing: ALWAYS, bit_flip: ALWAYS, phase_flip: ALWAYS, amplitude_damping: ALWAYS,
